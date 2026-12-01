@@ -159,10 +159,16 @@
   </div>
 
   <script>
-    // --- SİSTEM VERİTABANI (Simülasyon) ---
-    let systemKeys = JSON.parse(localStorage.getItem("rozyKeys")) || {};
+    // --- SİSTEM VERİTABANI ---
+    // Tarayıcı hafızasını kullanıyoruz ama sayfa kapanınca uçmaması için LocalStorage'da tutuyoruz.
+    let systemKeys = JSON.parse(localStorage.getItem("rozyKeys")) || {
+      // Örnek varsayılan keyler (İstersen silebilirsin)
+      "ROZY-ZJIO-4HIW": { package: "1 Günlük", expires: Date.now() + (1 * 24 * 60 * 60 * 1000) },
+      "ROZY-Y9TV-4C6A": { package: "Haftalık", expires: Date.now() + (7 * 24 * 60 * 60 * 1000) },
+      "ROZY-ZFZL-WHHK": { package: "1 Günlük", expires: Date.now() + (1 * 24 * 60 * 60 * 1000) }
+    };
     
-    // ADMIN ŞİFRESİ (GÜNCELLENDİ)
+    // ADMIN ŞİFRESİ
     const ADMIN_PASSWORD = "vip3030"; 
 
     // --- SİSTEM BAŞLANGICI ---
@@ -282,7 +288,7 @@
       });
     }
 
-    // --- SORGU PANELİ (Eski Kod) ---
+    // --- SORGU PANELİ MANTIĞI ---
     const menuData = [
       { id: "edevlet", icon: "👤", title: "E-DEVLET İşlemleri", items: ["E-İmza Sorgu", "E-Devlet Giriş", "Kişiye Ait İmza", "E-Devlet Vesika", "Pasaport Bilgileri", "QR Kodlu İkametgah", "Adına Kayıtlı GSM", "E-Nabız Takip"] },
       { id: "whatsapp", icon: "💬", title: "WhatsApp İşlemleri", items: ["WhatsApp Sızma", "WhatsApp Takip", "WhatsApp Sohbetler"] },
