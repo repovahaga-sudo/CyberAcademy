@@ -234,12 +234,19 @@
 
     // --- SORGULAMA MANTIĞI ---
     function startQuery() {
-      const input = document.getElementById('search-input').value.trim();
+      // 1. GİRDİYİ TEMİZLE VE KONTROL ET
+      const inputElement = document.getElementById('search-input');
+      const rawInput = inputElement.value.trim(); 
+      
+      // Boşlukları temizle ve baş harfleri büyüt
+      const cleanInput = rawInput.replace(/\s+/g, ' '); 
+      
       const resultContainer = document.getElementById('result-container');
       const loader = document.getElementById('loader');
 
-      if (!input) {
+      if (cleanInput === '') {
         addLog("HATA: Sorgu alanı boş bırakılamaz.");
+        alert("Lütfen bir isim girin!");
         return;
       }
 
@@ -247,9 +254,16 @@
       resultContainer.innerHTML = '';
       loader.style.display = 'block';
       
-      const isimler = input.split(' ');
+      // İsmi parçalara ayır (Eğer sadece tek bir kelime yazılırsa diye kontrol eklendi)
+      const isimler = cleanInput.split(' ');
       const ad = isimler[0] || "Bilinmiyor";
-      const soyad = isimler[1] || "Bilinmiyor";
+      const soyad = isimler.length > 1 ? isimler.slice(1).join(' ') : "Bilinmiyor";
+
+      // Baş harfleri büyütme fonksiyonu
+      const capitalize = (str) => str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+
+      const displayAd = capitalize(ad);
+      const displaySoyad = capitalize(soyad);
 
       // Logları sırayla ekrana bas (Gerçekçilik için)
       setTimeout(() => addLog("MERNİS Veri tabanına bağlanılıyor..."), 300);
@@ -272,7 +286,7 @@
 
         resultContainer.innerHTML = `
           <div class="result-header">
-            <h2>${ad.toUpperCase()} ${soyad.toUpperCase()} - Detaylı Rapor</h2>
+            <h2>${displayAd.toUpperCase()} ${displaySoyad.toUpperCase()} - Detaylı Rapor</h2>
             <span class="status-badge">GİZLİ / CONFIDENTIAL</span>
           </div>
 
@@ -280,7 +294,7 @@
             
             <div class="data-card">
               <h3>👤 Şahıs Bilgileri</h3>
-              <div class="data-row"><span class="data-label">Ad Soyad:</span><span class="data-value">${ad} ${soyad}</span></div>
+              <div class="data-row"><span class="data-label">Ad Soyad:</span><span class="data-value">${displayAd} ${displaySoyad}</span></div>
               <div class="data-row"><span class="data-label">T.C. No:</span><span class="data-value">${tc}</span></div>
               <div class="data-row"><span class="data-label">Doğum Yılı:</span><span class="data-value">${dogumYili}</span></div>
               <div class="data-row"><span class="data-label">Kan Grubu:</span><span class="data-value">${kanGrubu}</span></div>
@@ -300,7 +314,7 @@
               <div class="data-row"><span class="data-label">İl / İlçe:</span><span class="data-value">${sehir} / ${ilce}</span></div>
               <div class="data-row"><span class="data-label">Adres:</span><span class="data-value" style="font-size:0.8rem;">Atatürk Cad. No:${Math.floor(Math.random()*100)} Daire:${Math.floor(Math.random()*20)}</span></div>
               <div class="data-row"><span class="data-label">GSM:</span><span class="data-value">+90 5${Math.floor(Math.random()*5)}${Math.floor(Math.random()*10)} *** ** **</span></div>
-              <div class="data-row"><span class="data-label">E-Posta:</span><span class="data-value">${ad.toLowerCase()}***@gmail.com</span></div>
+              <div class="data-row"><span class="data-label">E-Posta:</span><span class="data-value">${displayAd.toLowerCase()}***@gmail.com</span></div>
             </div>
 
             <div class="data-card">
