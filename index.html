@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberAcademy | Siber Güvenlik</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ background:#080d18;
+ color:#eaf0ff;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px 7%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ background:#101a2b;
+ border-bottom:1px solid #26344b;
+}
+.logo{color:#35d6a0;font-size:24px;font-weight:bold}
+nav a{
+ color:#cbd5e1;
+ text-decoration:none;
+ margin-left:18px;
+}
+.hero{
+ padding:90px 8%;
+ text-align:center;
+ background:linear-gradient(135deg,#101d32,#09101e);
+}
+.hero h1{font-size:42px;margin-bottom:20px}
+.hero span{color:#35d6a0}
+.hero p{color:#aab8ce;line-height:1.8}
+.btn{
+ display:inline-block;
+ margin-top:25px;
+ padding:14px 25px;
+ background:#35d6a0;
+ color:#07121a;
+ text-decoration:none;
+ border-radius:8px;
+ font-weight:bold;
+}
+section{padding:55px 8%}
+h2{margin-bottom:25px}
+.cards{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:20px;
+}
+.card{
+ background:#111c2e;
+ padding:25px;
+ border:1px solid #273850;
+ border-radius:12px;
+}
+.card h3{color:#35d6a0;margin-bottom:15px}
+.card p{color:#aab8ce;line-height:1.7}
+.card a{color:#35d6a0;display:inline-block;margin-top:15px}
+footer{
+ padding:25px;
+ text-align:center;
+ background:#101a2b;
+ color:#8fa1ba;
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">CyberAcademy</div>
+ <nav>
+  <a href="#home">Ana Sayfa</a>
+  <a href="#egitim">Eğitimler</a>
+  <a href="#hakkinda">Hakkımızda</a>
+ </nav>
+</header>
+
+<div class="hero" id="home">
+ <h1>Siber Güvenliği <span>Keşfet!</span></h1>
+ <p>
+ Siber güvenlik dünyasına adım at.
+ Ağ güvenliği, Linux, Python ve etik
+ hackerlık konularını öğren.
+ </p>
+ <a class="btn" href="#egitim">Eğitimlere Başla</a>
+</div>
+
+<section id="egitim">
+ <h2>Eğitim Kategorileri</h2>
+ <div class="cards">
+
+  <div class="card">
+   <h3>Linux Eğitimi</h3>
+   <p>Linux komutlarını, terminal kullanımını
+   ve sistem yönetimini öğren.</p>
+   <a href="#linux">Dersi incele →</a>
+  </div>
+
+  <div class="card">
+   <h3>Ağ Güvenliği</h3>
+   <p>IP, DNS, TCP ve ağ güvenliği
+   temellerini keşfet.</p>
+   <a href="#ag">Dersi incele →</a>
+  </div>
+
+  <div class="card">
+   <h3>Python</h3>
+   <p>Python programlama ve güvenli
+   otomasyon temellerini öğren.</p>
+   <a href="#python">Dersi incele →</a>
+  </div>
+
+  <div class="card">
+   <h3>Web Güvenliği</h3>
+   <p>HTTP, HTTPS ve web uygulamalarının
+   güvenlik prensiplerini öğren.</p>
+   <a href="#web">Dersi incele →</a>
+  </div>
+
+ </div>
+</section>
+
+<section id="hakkinda">
+ <h2>CyberAcademy Hakkında</h2>
+ <p style="color:#aab8ce;line-height:1.8">
+ CyberAcademy, siber güvenlik alanında
+ kendini geliştirmek isteyenler için
+ hazırlanmış bir eğitim platformudur.
+ Eğitimler yasal ve güvenli laboratuvar
+ çalışmaları üzerine kuruludur.
+ </p>
+</section>
+
+<footer>
+ © 2026 CyberAcademy | Siber Güvenlik Eğitim Platformu
+</footer>
+
+</body>
+</html>
+
