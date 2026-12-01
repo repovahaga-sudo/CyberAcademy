@@ -1,398 +1,513 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rozy Sorgu Paneli</title>
-  <style>
-    :root {
-      --bg-color: #0d0f14;
-      --surface: #161a22;
-      --surface-hover: #1e2430;
-      --primary: #ffd700; /* VIP Sarısı */
-      --text-main: #e2e8f0;
-      --text-muted: #8b949e;
-      --border: #2d333b;
-      --danger: #ff3366;
-      --success: #00ffcc;
-    }
-    
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    
-    body { 
-      background-color: var(--bg-color); 
-      color: var(--text-main); 
-      line-height: 1.6; 
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 20px 10px;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rozy Sorgu Paneli</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0a0a0c;
+            --surface-color: #121216;
+            --surface-hover: #1a1a20;
+            --primary-color: #ffd700; /* Altın Sarısı */
+            --primary-hover: #e6c200;
+            --text-color: #e0e0e0;
+            --text-muted: #888;
+            --border-color: #2a2a35;
+            --danger-color: #ff5f56;
+            --success-color: #00ffcc;
+        }
 
-    .panel-container {
-      width: 100%;
-      max-width: 500px;
-      background: var(--bg-color);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
-      overflow: hidden;
-      position: relative;
-    }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
 
-    /* Log Ekranı */
-    .log-screen {
-      background: #000;
-      padding: 10px;
-      font-size: 0.75rem;
-      color: #555;
-      font-family: monospace;
-      border-bottom: 1px solid var(--border);
-      height: 35px;
-      display: flex;
-      align-items: center;
-    }
+        /* Üst Terminal Log Ekranı */
+        .sys-log {
+            width: 100%;
+            max-width: 600px;
+            background-color: #000;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', Courier, monospace;
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        .sys-log span { color: var(--success-color); }
 
-    /* Kategori Listesi */
-    .menu-list {
-      padding: 10px;
-    }
+        /* Ana Panel Konteyneri */
+        .panel-container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
 
-    .menu-group {
-      margin-bottom: 8px;
-      background: var(--surface);
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid transparent;
-      transition: 0.3s;
-    }
-    .menu-group.active-group {
-      border-color: var(--border);
-    }
+        /* Akordiyon Kartları */
+        .accordion {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: 0.3s;
+        }
 
-    .menu-header {
-      padding: 15px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.95rem;
-      transition: 0.2s;
-    }
-    .menu-header:hover {
-      background: var(--surface-hover);
-    }
-    .menu-header span.icon {
-      margin-right: 10px;
-      font-size: 1.1rem;
-    }
-    .menu-header .arrow {
-      color: var(--text-muted);
-      transition: transform 0.3s;
-    }
-    .menu-group.active-group .menu-header .arrow {
-      transform: rotate(180deg);
-    }
+        .accordion-header {
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            user-select: none;
+        }
 
-    /* Alt Menü İçeriği */
-    .sub-menu {
-      display: none;
-      background: #101318;
-      border-top: 1px solid var(--border);
-    }
-    .sub-item {
-      padding: 12px 15px 12px 45px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid rgba(255,255,255,0.02);
-      cursor: pointer;
-      transition: 0.2s;
-    }
-    .sub-item:hover {
-      background: var(--surface-hover);
-    }
-    .sub-item:last-child {
-      border-bottom: none;
-    }
-    .sub-item-text {
-      display: flex;
-      align-items: center;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-    .sub-item-text::before {
-      content: "•";
-      color: var(--text-muted);
-      margin-right: 10px;
-    }
+        .accordion-header:hover {
+            background-color: var(--surface-hover);
+        }
 
-    /* VIP Etiketi */
-    .vip-badge {
-      background: var(--primary);
-      color: #000;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: bold;
-    }
+        .accordion-header i.fa-chevron-down {
+            transition: transform 0.3s ease;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
 
-    /* Sonuç Ekranı (Modal) */
-    .modal-overlay {
-      position: fixed;
-      top: 0; left: 0; width: 100vw; height: 100vh;
-      background: rgba(0,0,0,0.8);
-      backdrop-filter: blur(5px);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      z-index: 100;
-      padding: 20px;
-    }
-    .modal-box {
-      background: var(--surface);
-      width: 100%;
-      max-width: 400px;
-      border: 1px solid var(--primary);
-      border-radius: 10px;
-      box-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
-      overflow: hidden;
-      animation: scaleIn 0.3s ease;
-    }
-    @keyframes scaleIn {
-      from { transform: scale(0.9); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-    .modal-header {
-      background: #000;
-      padding: 15px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-    }
-    .modal-header h3 { color: var(--primary); font-size: 1rem; }
-    .close-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 1.5rem;
-      cursor: pointer;
-      line-height: 1;
-    }
-    .modal-body {
-      padding: 20px;
-      font-family: monospace;
-      font-size: 0.85rem;
-    }
-    
-    /* Yükleniyor */
-    .loader {
-      color: var(--primary);
-      font-weight: bold;
-      text-align: center;
-    }
-    .loader::after {
-      content: '...';
-      animation: dots 1.5s steps(4, end) infinite;
-    }
-    @keyframes dots {
-      0%, 20% { content: ''; }
-      40% { content: '.'; }
-      60% { content: '..' }
-      80%, 100% { content: '...' }
-    }
+        .accordion.active .accordion-header i.fa-chevron-down {
+            transform: rotate(180deg);
+        }
 
-    .data-row {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 8px;
-      border-bottom: 1px dashed #2d333b;
-      padding-bottom: 5px;
-    }
-    .data-label { color: var(--text-muted); }
-    .data-value { color: #fff; font-weight: bold; }
-  </style>
+        .accordion-header .title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .accordion-header .title i {
+            font-size: 20px;
+            width: 25px;
+            text-align: center;
+        }
+
+        /* Kart İçeriği */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background-color: #0d0d11;
+            border-top: 0 solid var(--border-color);
+        }
+
+        .accordion.active .accordion-content {
+            border-top: 1px solid var(--border-color);
+        }
+
+        .item-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .item-list li {
+            padding: 12px 20px 12px 60px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        .item-list li:last-child {
+            border-bottom: none;
+        }
+
+        .item-list li:hover {
+            background-color: var(--surface-hover);
+            color: var(--primary-color);
+        }
+
+        .item-list li::before {
+            content: "•";
+            color: var(--text-muted);
+            position: absolute;
+            left: 30px;
+            font-size: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* VIP+ Etiketi */
+        .vip-badge {
+            background: linear-gradient(45deg, #ffd700, #ffb300);
+            color: #000;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
+        }
+
+        /* Modal (Açılır Pencere) */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.3s;
+            z-index: 9999;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-box {
+            background-color: var(--bg-color);
+            border: 2px solid var(--primary-color);
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.2);
+            transform: scale(0.9);
+            transition: 0.3s;
+            overflow: hidden;
+        }
+
+        .modal-overlay.active .modal-box {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            background-color: #000;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 18px;
+        }
+
+        .close-modal {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .close-modal:hover { color: var(--danger-color); }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .data-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .data-label {
+            color: var(--text-muted);
+        }
+
+        .data-value {
+            color: #fff;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .status-success {
+            color: var(--success-color) !important;
+        }
+
+        .modal-footer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            padding-bottom: 20px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        /* Yükleniyor Animasyonu */
+        .loading-spinner {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 0;
+            color: var(--primary-color);
+        }
+        .loading-spinner i {
+            font-size: 40px;
+            margin-bottom: 15px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    </style>
 </head>
 <body>
 
-  <div class="panel-container">
-    <div class="log-screen" id="sys-log">
-      [SYS] Sistem başlatıldı. Bekleniyor...
+    <!-- Sistem Logu -->
+    <div class="sys-log" id="sysLog">
+        [SYS] Sistem başlatıldı. Bekleniyor...<br>
+        [SYS] Bağlantı kuruldu: <span>Secure_Socket_443</span>
     </div>
 
-    <div class="menu-list" id="menu-container">
-      <!-- JavaScript ile doldurulacak -->
+    <!-- Sorgu Paneli -->
+    <div class="panel-container">
+        
+        <!-- E-Devlet -->
+        <div class="accordion">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="title"><i class="fas fa-user"></i> E-DEVLET İşlemleri</div>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="accordion-content">
+                <ul class="item-list">
+                    <li onclick="triggerQuery('E-İmza Sorgu')">E-İmza Sorgu <span class="vip-badge">VIP+</span></li>
+                    <li onclick="triggerQuery('E-Devlet Giriş')">E-Devlet Giriş <span class="vip-badge">VIP+</span></li>
+                    <li onclick="triggerQuery('Kişiye Ait İmza')">Kişiye Ait İmza <span class="vip-badge">VIP+</span></li>
+                    <li onclick="triggerQuery('E-Devlet Vesika')">E-Devlet Vesika <span class="vip-badge">VIP+</span></li>
+                    <li onclick="triggerQuery('Pasaport Bilgileri')">Pasaport Bilgileri <span class="vip-badge">VIP+</span></li>
+                    <li onclick="triggerQuery('QR Kodlu İkametgah')">QR Kodlu İkametgah <span class="vip-badge">VIP+</span></li>
+                    <li onclick="triggerQuery('Adına Kayıtlı GSM')">Adına Kayıtlı GSM <span class="vip-badge">VIP+</span></li>
+                    <li onclick="triggerQuery('E-Nabız Takip')">E-Nabız Takip <span class="vip-badge">VIP+</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- WhatsApp -->
+        <div class="accordion">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="title"><i class="fab fa-whatsapp"></i> WhatsApp İşlemleri</div>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="accordion-content">
+                <ul class="item-list">
+                    <li onclick="triggerQuery('WhatsApp Sızma')">WhatsApp Sızma <span class="vip-badge">VIP+</span></li>
+                    <li onclick="triggerQuery('WhatsApp Takip')">WhatsApp Takip <span class="vip-badge">VIP+</span></li>
+                    <li onclick="triggerQuery('WhatsApp Sohbetler')">WhatsApp Sohbetler <span class="vip-badge">VIP+</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Instagram -->
+        <div class="accordion">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="title"><i class="fab fa-instagram"></i> Instagram İşlemleri</div>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="accordion-content">
+                <ul class="item-list">
+                    <li onclick="triggerQuery('Instagram Sızma')">Instagram Sızma <span class="vip-badge">VIP+</span></li>
+                    <li onclick="triggerQuery('Hesap Takip')">Hesap Takip <span class="vip-badge">VIP+</span></li>
+                    <li onclick="triggerQuery('Gizli Hesap İzleme')">Gizli Hesap İzleme <span class="vip-badge">VIP+</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Telefon -->
+        <div class="accordion">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="title"><i class="fas fa-phone"></i> Telefon İşlemleri</div>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="accordion-content">
+                <ul class="item-list">
+                    <li onclick="triggerQuery('GSM Sorgulama')">GSM Sorgulama <span class="vip-badge">VIP+</span></li>
+                    <li onclick="triggerQuery('SIM Kart Değiştirme')">SIM Kart Değiştirme <span class="vip-badge">VIP+</span></li>
+                    <li onclick="triggerQuery('Konum Bulma')">Konum Bulma <span class="vip-badge">VIP+</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Galeri -->
+        <div class="accordion">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="title"><i class="fas fa-images"></i> Galeri İşlemleri</div>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="accordion-content">
+                <ul class="item-list">
+                    <li onclick="triggerQuery('Galeri Sızma')">Galeri Sızma <span class="vip-badge">VIP+</span></li>
+                    <li onclick="triggerQuery('Fotoğraf Kurtarma')">Fotoğraf Kurtarma <span class="vip-badge">VIP+</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- TikTok -->
+        <div class="accordion">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="title"><i class="fab fa-tiktok"></i> TikTok İşlemleri</div>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="accordion-content">
+                <ul class="item-list">
+                    <li onclick="triggerQuery('TikTok Sızma')">TikTok Sızma <span class="vip-badge">VIP+</span></li>
+                    <li onclick="triggerQuery('Takipçi Sorgulama')">Takipçi Sorgulama <span class="vip-badge">VIP+</span></li>
+                </ul>
+            </div>
+        </div>
+
     </div>
-  </div>
 
-  <!-- Sonuç Ekranı (Modal) -->
-  <div class="modal-overlay" id="modal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 id="modal-title">Sorgu Sonucu</h3>
-        <button class="close-btn" onclick="closeModal()">×</button>
-      </div>
-      <div class="modal-body" id="modal-body">
-        <!-- Sonuçlar buraya gelecek -->
-      </div>
+    <!-- Modal (Sorgu Sonucu Ekranı) -->
+    <div class="modal-overlay" id="queryModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modalTitle">Sorgu Sonucu</h3>
+                <button class="close-modal" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <!-- Yükleniyor Ekranı -->
+            <div class="loading-spinner" id="loadingSpinner">
+                <i class="fas fa-circle-notch"></i>
+                <span>Sorgulanıyor...</span>
+            </div>
+
+            <!-- Sonuç Ekranı -->
+            <div class="modal-body" id="modalBody" style="display: none;">
+                <div class="data-row">
+                    <span class="data-label">KOMUT:</span>
+                    <span class="data-value" id="resCommand">-</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Hedef:</span>
+                    <span class="data-value" id="resTarget">-</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">IP:</span>
+                    <span class="data-value" id="resIp">-</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">Durum:</span>
+                    <span class="data-value status-success" id="resStatus">İşlem Başarılı!</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                [ VIP+ Sorgu Sistemi - Simülasyon ]
+            </div>
+        </div>
     </div>
-  </div>
 
-  <script>
-    // --- MENÜ VERİSİ ---
-    const menuData = [
-      {
-        id: "edevlet", icon: "👤", title: "E-DEVLET İşlemleri",
-        items: ["E-İmza Sorgu", "E-Devlet Giriş", "Kişiye Ait İmza", "E-Devlet Vesika", "Pasaport Bilgileri", "QR Kodlu İkametgah", "Adına Kayıtlı GSM", "E-Nabız Takip"]
-      },
-      {
-        id: "whatsapp", icon: "💬", title: "WhatsApp İşlemleri",
-        items: ["WhatsApp Sızma", "WhatsApp Takip", "WhatsApp Sohbetler"]
-      },
-      {
-        id: "instagram", icon: "📸", title: "Instagram İşlemleri",
-        items: ["Instagram Sızma", "Hesap Takip", "Gizli Hesap İzleme"]
-      },
-      {
-        id: "telefon", icon: "📞", title: "Telefon İşlemleri",
-        items: ["GSM Sorgulama", "SIM Kart Değiştirme", "Konum Bulma"]
-      },
-      {
-        id: "galeri", icon: "🖼️", title: "Galeri İşlemleri",
-        items: ["Galeri Sızma", "Fotoğraf Kurtarma"]
-      },
-      {
-        id: "tiktok", icon: "🎵", title: "TikTok İşlemleri",
-        items: ["TikTok Sızma", "Takipçi Sorgulama"]
-      }
-    ];
+    <script>
+        // Akordiyon (Açılır Menü) Mantığı
+        function toggleAccordion(header) {
+            let accordion = header.parentElement;
+            let content = header.nextElementSibling;
+            
+            // Diğerlerini kapat
+            let allAccordions = document.querySelectorAll('.accordion');
+            allAccordions.forEach(acc => {
+                if (acc !== accordion) {
+                    acc.classList.remove('active');
+                    acc.querySelector('.accordion-content').style.maxHeight = null;
+                }
+            });
 
-    // --- MENÜYÜ EKRANA BASMA ---
-    const menuContainer = document.getElementById('menu-container');
-
-    menuData.forEach((category) => {
-      const groupDiv = document.createElement('div');
-      groupDiv.className = 'menu-group';
-      
-      const headerDiv = document.createElement('div');
-      headerDiv.className = 'menu-header';
-      headerDiv.innerHTML = `
-        <div><span class="icon">${category.icon}</span> ${category.title}</div>
-        <div class="arrow">▼</div>
-      `;
-      
-      const subMenuDiv = document.createElement('div');
-      subMenuDiv.className = 'sub-menu';
-      
-      category.items.forEach(itemText => {
-        const itemDiv = document.createElement('div');
-        itemDiv.className = 'sub-item';
-        itemDiv.innerHTML = `
-          <div class="sub-item-text">${itemText}</div>
-          <div class="vip-badge">ViP+</div>
-        `;
-        
-        itemDiv.onclick = (e) => {
-          e.stopPropagation(); 
-          startQuery(itemText);
-        };
-        
-        subMenuDiv.appendChild(itemDiv);
-      });
-
-      headerDiv.onclick = () => {
-        const isOpen = subMenuDiv.style.display === 'block';
-        
-        document.querySelectorAll('.sub-menu').forEach(m => m.style.display = 'none');
-        document.querySelectorAll('.menu-group').forEach(g => g.classList.remove('active-group'));
-
-        if (!isOpen) {
-          subMenuDiv.style.display = 'block';
-          groupDiv.classList.add('active-group');
-          log(`Kategori açıldı: ${category.title}`);
+            // Tıklananı aç/kapat
+            accordion.classList.toggle('active');
+            
+            if (accordion.classList.contains('active')) {
+                content.style.maxHeight = content.scrollHeight + "px";
+                updateLog(`[SYS] ${header.innerText.split('\n')[0]} kategorisi açıldı.`);
+            } else {
+                content.style.maxHeight = null;
+            }
         }
-      };
 
-      groupDiv.appendChild(headerDiv);
-      groupDiv.appendChild(subMenuDiv);
-      menuContainer.appendChild(groupDiv);
-    });
-
-    // --- LOG FONKSİYONU ---
-    function log(text) {
-      document.getElementById('sys-log').innerHTML = `[SYS] ${text}`;
-    }
-
-    // --- MODAL FONKSİYONLARI ---
-    const modal = document.getElementById('modal');
-    const modalTitle = document.getElementById('modal-title');
-    const modalBody = document.getElementById('modal-body');
-
-    function openModal(title) {
-      modalTitle.innerText = title;
-      modal.style.display = 'flex';
-    }
-
-    function closeModal() {
-      modal.style.display = 'none';
-    }
-
-    // --- SORGU MANTIĞI ---
-    function startQuery(queryName) {
-      openModal(queryName);
-      modalBody.innerHTML = `<div class="loader">Veritabanı taranıyor, lütfen bekleyin</div>`;
-      log(`${queryName} sorgusu başlatıldı...`);
-
-      setTimeout(() => {
-        const randomName = ["Ahmet Yılmaz", "Ayşe Demir", "Mehmet Kaya", "Fatma Çelik", "Mustafa Şahin", "Zeynep Aydın"][Math.floor(Math.random() * 6)];
-        const randomTc = "1" + Math.floor(Math.random() * 900000000 + 100000000);
-        const randomGsm = "+90 5" + Math.floor(Math.random() * 50) + " *** ** **";
-        const randomIp = `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
-        
-        let specificData = "";
-
-        if (queryName.includes("WhatsApp") || queryName.includes("Sohbet")) {
-          specificData = `
-            <div class="data-row"><span class="data-label">Hedef Kişi:</span><span class="data-value">${randomName}</span></div>
-            <div class="data-row"><span class="data-label">Telefon:</span><span class="data-value">${randomGsm}</span></div>
-            <div class="data-row"><span class="data-label">Son Mesaj:</span><span class="data-value">[SILINDI]</span></div>
-            <div class="data-row"><span class="data-label">Durum:</span><span class="data-value" style="color:#00ffcc;">Veri Klonlandı!</span></div>
-          `;
-        } else if (queryName.includes("Instagram") || queryName.includes("TikTok")) {
-          specificData = `
-            <div class="data-row"><span class="data-label">Kullanıcı:</span><span class="data-value">@${randomName.split(' ')[0].toLowerCase()}_${Math.floor(Math.random()*99)}</span></div>
-            <div class="data-row"><span class="data-label">Şifre:</span><span class="data-value" style="color:#ff3366;">*** Sızdı ***</span></div>
-            <div class="data-row"><span class="data-label">IP Adresi:</span><span class="data-value">${randomIp}</span></div>
-            <div class="data-row"><span class="data-label">Durum:</span><span class="data-value" style="color:#00ffcc;">Erişim Sağlandı!</span></div>
-          `;
-        } else if (queryName.includes("E-Devlet") || queryName.includes("İmza")) {
-          specificData = `
-            <div class="data-row"><span class="data-label">Ad Soyad:</span><span class="data-value">${randomName}</span></div>
-            <div class="data-row"><span class="data-label">T.C. No:</span><span class="data-value">${randomTc}</span></div>
-            <div class="data-row"><span class="data-label">Kayıtlı GSM:</span><span class="data-value">${randomGsm}</span></div>
-            <div class="data-row"><span class="data-label">E-Nabız:</span><span class="data-value" style="color:#00ffcc;">Reçeteler Çekildi!</span></div>
-          `;
-        } else {
-          specificData = `
-            <div class="data-row"><span class="data-label">Hedef:</span><span class="data-value">${randomName}</span></div>
-            <div class="data-row"><span class="data-label">IP:</span><span class="data-value">${randomIp}</span></div>
-            <div class="data-row"><span class="data-label">Durum:</span><span class="data-value" style="color:#00ffcc;">İşlem Başarılı!</span></div>
-          `;
+        // Sistem Logunu Güncelle
+        function updateLog(message) {
+            let log = document.getElementById('sysLog');
+            let time = new Date().toLocaleTimeString('tr-TR');
+            log.innerHTML = `[${time}] ${message}<br>` + log.innerHTML; // Yeni logları en üste ekle
         }
 
-        modalBody.innerHTML = `
-          <div style="margin-bottom:15px; font-size:0.8rem; color:#fff;">KOMUT: ${queryName}</div>
-          ${specificData}
-          <div style="margin-top:20px; font-size:0.7rem; color:#555; text-align:center;">
-            [ VIP+ Sorgu Sistemi - Simülasyon ]
-          </div>
-        `;
-        log(`${queryName} sorgusu başarıyla tamamlandı.`);
-      }, 1500);
-    }
-  </script>
+        // Sorgu Başlatma (Modal Açma)
+        function triggerQuery(commandName) {
+            let modal = document.getElementById('queryModal');
+            let title = document.getElementById('modalTitle');
+            let spinner = document.getElementById('loadingSpinner');
+            let body = document.getElementById('modalBody');
+
+            // Modalı aç
+            modal.classList.add('active');
+            title.innerText = commandName;
+            spinner.style.display = 'flex';
+            body.style.display = 'none';
+
+            updateLog(`[SYS] ${commandName} sorgusu başlatıldı...`);
+
+            // 1.5 Saniye sonra sahte sonucu göster
+            setTimeout(() => {
+                spinner.style.display = 'none';
+                body.style.display = 'block';
+
+                // Rastgele IP üret
+                let randomIp = `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
+                
+                // İsim listesi
+                let names = ["Mehmet Kaya", "Ahmet Yılmaz", "Ayşe Demir", "Canan Şahin", "Burak Özçivit", "Zeynep Kaya"];
+                let randomName = names[Math.floor(Math.random() * names.length)];
+
+                // Verileri doldur
+                document.getElementById('resCommand').innerText = commandName;
+                document.getElementById('resTarget').innerText = randomName;
+                document.getElementById('resIp').innerText = randomIp;
+                
+                updateLog(`<span>[OK] ${commandName} sorgusu başarıyla tamamlandı.</span>`);
+
+            }, 1500); // 1.5 saniye bekleme
+        }
+
+        // Modalı Kapat
+        function closeModal() {
+            document.getElementById('queryModal').classList.remove('active');
+        }
+
+        // Modala tıklayınca kapanmasını engelle (sadece çarpıya veya dışarıya basınca kapanır)
+        document.getElementById('queryModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
 </body>
 </html>
