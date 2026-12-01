@@ -26,29 +26,15 @@
       overflow-x: hidden;
     }
 
-    /* MATRIX ARKA PLAN */
     #matrix-canvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: -1;
-      opacity: 0.15;
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      z-index: -1; opacity: 0.15;
     }
     
-    /* Üst Bar */
     .header-bar {
-      background: var(--surface);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 15px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      background: var(--surface); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+      padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 100;
     }
     .header-left { display: flex; flex-direction: column; }
     .header-title { color: var(--primary); font-weight: bold; font-size: 1.1rem; text-shadow: 0 0 10px var(--primary); }
@@ -60,10 +46,8 @@
     }
     .top-menu-btn div { width: 20px; height: 2px; background: var(--primary); }
 
-    /* İçerik Konteyneri */
     .container { max-width: 850px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
 
-    /* SİSTEM İSTİHBARAT PANELİ */
     .sys-info {
       background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
       padding: 15px; margin-bottom: 30px; font-size: 0.85rem; backdrop-filter: blur(5px);
@@ -71,38 +55,13 @@
     }
     .sys-info span { color: var(--primary); }
 
-    /* Nova AI Asistanı */
-    .ai-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-      padding: 20px; margin-bottom: 30px; border-left: 4px solid var(--primary); backdrop-filter: blur(5px);
-    }
-    .ai-box h3 { color: var(--primary); margin-bottom: 5px; font-size: 1.2rem; }
-    .terminal-chat {
-      background: var(--terminal-bg); border: 1px solid var(--border); border-radius: 6px;
-      padding: 15px; height: 150px; overflow-y: auto; font-size: 0.9rem; margin-bottom: 10px;
-    }
-    .chat-line { margin-bottom: 8px; }
-    .chat-line.user::before { content: "nono@termux:~$ "; color: var(--secondary); }
-    .input-row { display: flex; gap: 10px; }
-    .input-row input, .search-input {
-      flex: 1; background: var(--terminal-bg); border: 1px solid var(--border);
-      color: var(--primary); padding: 12px; border-radius: 6px; outline: none; font-family: inherit;
-    }
-    .input-row button, .search-btn {
-      background: var(--surface); border: 1px solid var(--border); color: var(--text-main);
+    /* Butonları belirginleştirdik */
+    .action-btn {
+      background: var(--surface); border: 1px solid var(--primary); color: var(--primary);
       padding: 0 20px; border-radius: 6px; cursor: pointer; transition: 0.3s;
+      font-weight: bold; font-family: inherit;
     }
-    .input-row button:hover, .search-btn:hover { background: var(--primary); color: #000; }
-
-    /* Siber Sözlük */
-    .dictionary-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-      padding: 20px; margin-bottom: 30px; backdrop-filter: blur(5px);
-    }
-    .dictionary-box h3 { color: var(--primary); margin-bottom: 15px; }
-    .search-row { display: flex; gap: 10px; margin-bottom: 15px; }
-    .dict-result { background: var(--terminal-bg); padding: 15px; border-radius: 6px; border-left: 2px solid var(--primary); display: none; }
-    .dict-result strong { color: var(--secondary); }
+    .action-btn:active { background: var(--primary); color: #000; }
 
     /* Canlı Terminal */
     .live-terminal {
@@ -117,19 +76,11 @@
       background: #000; padding: 15px; height: 250px; overflow-y: auto;
       color: var(--text-main); font-size: 0.9rem; line-height: 1.4;
     }
-    .term-input-row { display: flex; background: #000; padding: 10px 15px; border-top: 1px solid var(--border); }
-    .term-input-row span { color: var(--secondary); margin-right: 10px; font-weight: bold; }
+    .term-input-row { display: flex; background: #000; padding: 10px 15px; border-top: 1px solid var(--border); gap: 10px;}
+    .term-input-row span { color: var(--secondary); font-weight: bold; }
     .term-input-row input {
       flex: 1; background: transparent; border: none; color: var(--primary); outline: none; font-family: inherit; font-size: 0.9rem;
     }
-
-    /* Kategori Başlıkları ve Komutlar */
-    .category-title { color: #fff; font-size: 1.3rem; margin: 35px 0 15px 0; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
-    .code-block { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 20px; overflow: hidden; backdrop-filter: blur(5px); }
-    .code-header { padding: 12px 15px; border-bottom: 1px solid var(--border); color: #fff; font-weight: bold; background: rgba(255,255,255,0.02); }
-    .code-content { background: var(--terminal-bg); padding: 15px; color: var(--text-main); }
-    .comment { color: var(--text-muted); font-style: italic; }
-    .command { color: var(--primary); font-weight: bold; }
 
     /* Ping Simülatörü */
     .ping-box {
@@ -142,6 +93,44 @@
       background: #000; padding: 15px; border-radius: 6px; height: 120px; overflow-y: auto;
       color: var(--primary); font-size: 0.85rem; border-left: 2px solid var(--secondary); display: none;
     }
+
+    /* Nova AI Asistanı */
+    .ai-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 20px; margin-bottom: 30px; border-left: 4px solid var(--primary); backdrop-filter: blur(5px);
+    }
+    .ai-box h3 { color: var(--primary); margin-bottom: 5px; font-size: 1.2rem; }
+    .terminal-chat {
+      background: var(--terminal-bg); border: 1px solid var(--border); border-radius: 6px;
+      padding: 15px; height: 150px; overflow-y: auto; font-size: 0.9rem; margin-bottom: 10px;
+    }
+    .chat-line { margin-bottom: 8px; }
+    .chat-line.user::before { content: "nono@termux:~$ "; color: var(--secondary); }
+
+    /* Giriş Alanları */
+    .input-row { display: flex; gap: 10px; }
+    .input-row input, .search-input {
+      flex: 1; background: var(--terminal-bg); border: 1px solid var(--border);
+      color: var(--primary); padding: 12px; border-radius: 6px; outline: none; font-family: inherit;
+    }
+
+    /* Siber Sözlük */
+    .dictionary-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 20px; margin-bottom: 30px; backdrop-filter: blur(5px);
+    }
+    .dictionary-box h3 { color: var(--primary); margin-bottom: 15px; }
+    .search-row { display: flex; gap: 10px; margin-bottom: 15px; }
+    .dict-result { background: var(--terminal-bg); padding: 15px; border-radius: 6px; border-left: 2px solid var(--primary); display: none; }
+    .dict-result strong { color: var(--secondary); }
+
+    /* Kategori Başlıkları ve Komutlar */
+    .category-title { color: #fff; font-size: 1.3rem; margin: 35px 0 15px 0; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .code-block { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 20px; overflow: hidden; backdrop-filter: blur(5px); }
+    .code-header { padding: 12px 15px; border-bottom: 1px solid var(--border); color: #fff; font-weight: bold; background: rgba(255,255,255,0.02); }
+    .code-content { background: var(--terminal-bg); padding: 15px; color: var(--text-main); }
+    .comment { color: var(--text-muted); font-style: italic; }
+    .command { color: var(--primary); font-weight: bold; }
 
     /* Sidebar ve Overlay */
     .sidebar { position: fixed; top: 0; right: -300px; width: 280px; height: 100vh; background: var(--surface); border-left: 1px solid var(--border); z-index: 1001; transition: 0.4s; padding: 30px 20px; backdrop-filter: blur(10px); }
@@ -198,7 +187,7 @@
     <div class="live-terminal" id="terminal">
       <div class="term-header">
         <span>Terminal - nono@cyberacademy</span>
-        <span style="color:var(--text-muted); font-size:0.8rem;">v1.0</span>
+        <span style="color:var(--text-muted); font-size:0.8rem;">v1.1</span>
       </div>
       <div class="term-body" id="term-body">
         <div>CyberAcademy Terminaline Hoş Geldiniz.</div>
@@ -207,7 +196,8 @@
       </div>
       <div class="term-input-row">
         <span>nono@termux:~$</span>
-        <input type="text" id="term-input" placeholder="Bir komut yazın..." autocomplete="off">
+        <input type="text" id="term-input" placeholder="Komut yazın..." autocomplete="off">
+        <button class="action-btn" onclick="runTerminalCmd()" style="padding: 0 10px;">Gönder</button>
       </div>
     </div>
 
@@ -215,8 +205,8 @@
     <div class="ping-box" id="ping">
       <h3>📡 Ağ Testi (Ping Simülatörü)</h3>
       <div class="ping-input-row">
-        <input type="text" class="search-input" id="ping-input" placeholder="Bir adres girin (örn: google.com)" value="google.com">
-        <button class="search-btn" onclick="startPing()">Ping At</button>
+        <input type="text" class="search-input" id="ping-input" placeholder="Örn: google.com" value="google.com">
+        <button class="action-btn" onclick="startPing()">Ping At</button>
       </div>
       <div class="ping-output" id="ping-output"></div>
     </div>
@@ -229,7 +219,7 @@
       </div>
       <div class="input-row">
         <input type="text" id="chat-input" placeholder="Komut yaz (örn: python kur)">
-        <button onclick="sendMessage()">Gönder</button>
+        <button class="action-btn" onclick="sendMessage()">Gönder</button>
       </div>
     </div>
 
@@ -238,7 +228,7 @@
       <h3>📖 Siber Sözlük</h3>
       <div class="search-row">
         <input type="text" class="search-input" id="dict-search" placeholder="Terim ara (örn: phishing, ddos)...">
-        <button class="search-btn" onclick="searchTerm()">Ara</button>
+        <button class="action-btn" onclick="searchTerm()">Ara</button>
       </div>
       <div class="dict-result" id="dict-result">
         <strong id="dict-word">Terim</strong><br><br>
@@ -330,39 +320,42 @@
     document.getElementById('sys-platform').innerText = navigator.platform;
     document.getElementById('sys-lang').innerText = navigator.language;
 
-    // --- CANLI TERMINAL MANTIĞI ---
-    const termInput = document.getElementById('term-input');
-    const termBody = document.getElementById('term-body');
-
-    termInput.addEventListener('keypress', function(e) {
-      if (e.key === 'Enter') {
-        const cmd = termInput.value.trim().toLowerCase();
-        termInput.value = '';
-        
-        // Komutu ekrana yaz
-        termBody.innerHTML += `<div><span style="color:var(--secondary)">nono@termux:~$</span> ${cmd}</div>`;
-        
-        let response = "";
-        if (cmd === 'help') {
-          response = "Kullanılabilir komutlar: help, date, whoami, clear, matrix, ping";
-        } else if (cmd === 'date') {
-          response = new Date().toString();
-        } else if (cmd === 'whoami') {
-          response = "nono (CyberAcademy Yöneticisi)";
-        } else if (cmd === 'clear') {
-          termBody.innerHTML = "";
-          return;
-        } else if (cmd === 'matrix') {
-          response = "Matrix modu zaten aktif. Arka plana bak.";
-        } else if (cmd === 'ping') {
-          response = "Ping atmak için yukarıdaki 'Ağ Testi' panelini kullan.";
-        } else if (cmd !== '') {
-          response = `command not found: ${cmd}`;
-        }
-
-        if (response) termBody.innerHTML += `<div>${response}</div><br>`;
-        termBody.scrollTop = termBody.scrollHeight;
+    // --- CANLI TERMINAL MANTIĞI (Butonlu) ---
+    function runTerminalCmd() {
+      const termInput = document.getElementById('term-input');
+      const termBody = document.getElementById('term-body');
+      const cmd = termInput.value.trim().toLowerCase();
+      
+      if (cmd === '') return;
+      
+      // Komutu ekrana yaz
+      termBody.innerHTML += `<div><span style="color:var(--secondary)">nono@termux:~$</span> ${cmd}</div>`;
+      termInput.value = '';
+      
+      let response = "";
+      if (cmd === 'help') {
+        response = "Kullanılabilir komutlar: help, date, whoami, clear, matrix, ping";
+      } else if (cmd === 'date') {
+        response = new Date().toString();
+      } else if (cmd === 'whoami') {
+        response = "nono (CyberAcademy Yöneticisi)";
+      } else if (cmd === 'clear') {
+        termBody.innerHTML = "";
+        return;
+      } else if (cmd === 'matrix') {
+        response = "Matrix modu zaten aktif. Arka plana bak.";
+      } else if (cmd === 'ping') {
+        response = "Ping atmak için yukarıdaki 'Ağ Testi' panelini kullan.";
+      } else {
+        response = `command not found: ${cmd}`;
       }
+
+      if (response) termBody.innerHTML += `<div>${response}</div><br>`;
+      termBody.scrollTop = termBody.scrollHeight;
+    }
+
+    document.getElementById('term-input').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') runTerminalCmd();
     });
 
     // --- PING SİMÜLATÖRÜ MANTIĞI ---
@@ -374,7 +367,7 @@
       
       let count = 0;
       const interval = setInterval(() => {
-        const time = (Math.random() * 20 + 10).toFixed(1); // 10-30ms arasi rastgele
+        const time = (Math.random() * 20 + 10).toFixed(1);
         output.innerHTML += `<div>64 bytes from ${url}: icmp_seq=${count+1} ttl=64 time=${time} ms</div>`;
         output.scrollTop = output.scrollHeight;
         count++;
@@ -384,7 +377,7 @@
           output.innerHTML += `<div><br>--- ${url} ping statistics ---<br>4 packets transmitted, 4 received, 0% packet loss</div>`;
           output.scrollTop = output.scrollHeight;
         }
-      }, 800); // 800ms'de bir paket
+      }, 800);
     }
 
     // --- SİBER SÖZLÜK MANTIĞI ---
@@ -436,7 +429,8 @@
       message = message.toLowerCase();
       if (message.includes('merhaba')) return "Selam Nono! Terminale hoş geldin.";
       if (message.includes('python')) return "Python için: pkg install python -y";
-      return "Bunu anlayamadım. Terminali kullanmayı denedin mi? 'help' yazabilirsin.";
+      if (message.includes('help') || message.includes('yardım')) return "Yukarıdaki canlı terminali kullanmayı denedin mi? Orada 'help' yazarak komutları görebilirsin.";
+      return "Bunu anlayamadım. Sana yardımcı olmam için daha açık yazabilir misin?";
     }
 
     function sendMessage() {
@@ -449,4 +443,4 @@
     chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
   </script>
 </body>
-                                   </html>
+</html>
