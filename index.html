@@ -3,292 +3,276 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CyberAcademy | Neon Terminal</title>
+  <title>Nono'nun Terminal Kütüphanesi</title>
   <style>
     :root {
-      --bg-color: #05050a;
-      --surface: #0f0f1a;
-      --primary: #00ffcc;
-      --secondary: #bd00ff;
-      --text-main: #e2e8f0;
-      --text-muted: #7c8ba1;
-      --border-glow: 0 0 10px rgba(0, 255, 204, 0.3);
+      --bg-color: #0d1117; /* GitHub Koyu Tema */
+      --surface: #161b22;
+      --terminal-bg: #000000;
+      --primary: #58a6ff; /* Mavi */
+      --secondary: #238636; /* Yeşil */
+      --text-main: #c9d1d9;
+      --text-muted: #8b949e;
+      --border: #30363d;
     }
     
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', Courier, monospace; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Consolas', 'Courier New', monospace; }
+    
     body { 
       background-color: var(--bg-color); 
       color: var(--text-main); 
       line-height: 1.6; 
-      background-image: linear-gradient(rgba(5, 5, 10, 0.9), rgba(5, 5, 10, 0.9)), repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 204, 0.03) 2px, rgba(0, 255, 204, 0.03) 4px);
+      padding-bottom: 50px;
     }
     
-    /* Üst Menü ve Saat */
-    nav { 
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 15px 20px; background: rgba(15, 15, 26, 0.8); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--secondary); position: sticky; top: 0; z-index: 10;
-      box-shadow: 0 4px 15px rgba(189, 0, 255, 0.1);
+    /* Üst Bar */
+    .header-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
-    nav .logo { font-size: 1.2rem; font-weight: bold; color: var(--primary); text-shadow: var(--border-glow); }
-    #saat { font-size: 1.1rem; color: var(--secondary); font-weight: bold; letter-spacing: 2px; }
+    .header-title { color: var(--primary); font-weight: bold; font-size: 1.2rem; }
+    .header-date { color: var(--text-muted); font-size: 0.85rem; }
 
-    /* Hacker Paneli (Canlı Veri) */
-    .sys-panel {
-      display: flex; gap: 15px; background: #000; padding: 10px; margin: 20px;
-      border: 1px solid #1e293b; border-radius: 5px; font-size: 0.8rem; color: #00ffcc;
-      overflow: hidden; white-space: nowrap;
+    /* İçerik Konteyneri */
+    .container { max-width: 850px; margin: 0 auto; padding: 20px; }
+
+    /* Nova AI Asistanı */
+    .ai-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px;
+      margin-bottom: 30px;
     }
-    .sys-panel span { animation: blink 1s infinite alternate; }
-    @keyframes blink { from { opacity: 0.5; } to { opacity: 1; } }
-
-    /* Kahraman Bölümü */
-    .hero { text-align: center; padding: 40px 20px; }
-    .hero h1 { font-size: 2.5rem; margin-bottom: 15px; text-shadow: 0 0 20px rgba(255,255,255,0.1); }
-    .hero h1 span { color: var(--primary); text-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary); }
-    .hero p { color: var(--text-muted); max-width: 600px; margin: 0 auto 30px auto; }
-    .btn { 
-      background: transparent; color: var(--primary); border: 2px solid var(--primary); 
-      padding: 10px 25px; text-decoration: none; font-weight: bold; border-radius: 5px; 
-      transition: 0.3s; cursor: pointer; box-shadow: inset 0 0 0 0 var(--primary); display: inline-block;
+    .ai-box h3 { color: var(--primary); margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+    .ai-box p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px; }
+    .terminal-chat {
+      background: var(--terminal-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 15px;
+      height: 150px;
+      overflow-y: auto;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
     }
-    .btn:hover { background: var(--primary); color: var(--bg-color); box-shadow: 0 0 20px var(--primary); }
-
-    /* Bölüm Başlıkları */
-    .section-title { text-align: center; font-size: 1.5rem; color: var(--secondary); margin: 40px 0 20px 0; text-shadow: 0 0 10px rgba(189,0,255,0.5); }
-
-    /* Görev Kartları */
-    .missions { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 800px; margin: 0 auto; padding: 0 20px; }
-    .mission-card { 
-      background: var(--surface); border: 1px solid #1e293b; padding: 20px; border-radius: 8px; 
-      transition: 0.3s; cursor: pointer; position: relative;
-    }
-    .mission-card:hover { border-color: var(--primary); box-shadow: 0 0 15px rgba(0,255,204,0.2); }
-    .mission-card.done { border-color: var(--primary); background: rgba(0, 255, 204, 0.05); }
-    .mission-card h3 { color: var(--primary); margin-bottom: 10px; font-size: 1.1rem; }
-    .mission-card p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 10px; }
-    .badge { padding: 3px 8px; border-radius: 3px; font-size: 0.7rem; font-weight: bold; background: #1e293b; color: #fff; }
-    .badge.kolay { background: #059669; }
-    .badge.orta { background: #d97706; }
+    .chat-line { margin-bottom: 5px; }
+    .chat-line.ai { color: var(--text-main); }
+    .chat-line.user { color: var(--secondary); }
+    .chat-line.user::before { content: "nono@termux:~$ "; color: var(--primary); }
     
-    /* Komut Arşivi (Zenginleştirilmiş) */
-    .commands { max-width: 900px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; }
-    @media(max-width: 600px) { .commands { grid-template-columns: 1fr; } }
-    
-    .cmd-group { background: var(--surface); border: 1px solid #1e293b; border-radius: 8px; padding: 20px; border-top: 3px solid var(--secondary); }
-    .cmd-group h3 { color: var(--secondary); margin-bottom: 15px; font-size: 1.2rem; border-bottom: 1px dashed #1e293b; padding-bottom: 10px; }
-    .cmd-item { margin-bottom: 12px; display: flex; flex-direction: column; }
-    .cmd-item:last-child { margin-bottom: 0; }
-    .cmd-name { color: var(--primary); font-weight: bold; font-size: 1.05rem; background: #000; padding: 5px 8px; border-radius: 4px; display: inline-block; align-self: flex-start; margin-bottom: 4px; border-left: 2px solid var(--primary); }
-    .cmd-desc { color: var(--text-muted); font-size: 0.9rem; padding-left: 5px; }
+    .input-row { display: flex; gap: 10px; }
+    .input-row input {
+      flex: 1;
+      background: var(--terminal-bg);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      padding: 10px;
+      border-radius: 4px;
+      outline: none;
+      font-family: inherit;
+    }
+    .input-row input:focus { border-color: var(--primary); }
+    .input-row button {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0 15px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .input-row button:hover { border-color: var(--primary); color: var(--primary); }
 
-    /* Yapay Zeka */
-    .ai-section { max-width: 800px; margin: 40px auto; padding: 20px; background: var(--surface); border-radius: 10px; border: 1px solid var(--secondary); box-shadow: 0 0 20px rgba(189, 0, 255, 0.1); }
-    .ai-section h2 { color: var(--primary); margin-bottom: 15px; text-align: center; }
-    #chat-box { height: 250px; overflow-y: auto; background: #05050a; padding: 15px; border-radius: 8px; border: 1px solid #1e293b; display: flex; flex-direction: column; gap: 10px; }
-    .msg { padding: 10px 15px; border-radius: 5px; max-width: 85%; font-size: 0.9rem; }
-    .msg.ai { background: #1e293b; align-self: flex-start; border-left: 3px solid var(--primary); }
-    .msg.user { background: var(--secondary); color: #fff; align-self: flex-end; }
-    .input-area { display: flex; margin-top: 15px; gap: 10px; }
-    #chat-input { flex: 1; padding: 12px; background: #05050a; border: 1px solid #1e293b; color: white; border-radius: 5px; outline: none; font-family: monospace; }
-    #chat-input:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(0, 255, 204, 0.2); }
+    /* Kategori Başlıkları */
+    .category-title {
+      color: #fff;
+      font-size: 1.4rem;
+      margin: 30px 0 15px 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Kod Blokları */
+    .code-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .code-header {
+      padding: 10px 15px;
+      border-bottom: 1px solid var(--border);
+      color: #fff;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+    .code-content {
+      background: var(--terminal-bg);
+      padding: 15px;
+      overflow-x: auto;
+      color: #e6edf3;
+      font-size: 0.9rem;
+    }
+    .code-content pre { margin: 0; white-space: pre-wrap; }
+    .comment { color: #8b949e; }
+    .command { color: #79c0ff; }
+
+    /* Hakkımda */
+    .about-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px;
+      margin-top: 40px;
+      text-align: center;
+    }
+    .about-box h3 { color: #fff; margin-bottom: 10px; }
+    .about-box p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px; }
+    .about-box a { color: var(--primary); text-decoration: none; }
     
-    footer { text-align: center; padding: 30px; color: var(--text-muted); font-size: 0.8rem; border-top: 1px solid #1e293b; margin-top: 20px; }
+    footer { text-align: center; margin-top: 30px; color: var(--text-muted); font-size: 0.8rem; }
   </style>
 </head>
 <body>
 
-  <nav>
-    <div class="logo">⌘ CYBERACADEMY</div>
-    <div id="saat">00:00:00</div>
-  </nav>
-
-  <div class="sys-panel">
-    <span>CPU YÜKÜ: <span id="cpu">12%</span></span> | 
-    <span>AĞ TRAFİĞİ: <span id="net">2.4 MB/s</span></span> | 
-    <span>GÜVENLİK DUVARI: <span style="color:#059669">AKTİF</span></span>
+  <div class="header-bar">
+    <div class="header-title">💻 Termux Kütüphanesi</div>
+    <div class="header-date" id="tarih-saat">Yükleniyor...</div>
   </div>
 
-  <header class="hero">
-    <h1>Bilgini geliştir.<br><span>Dijital dünyayı keşfet.</span></h1>
-    <p>Siber güvenlik, Linux, Termux ve Python öğren. Güvenli bir dijital gelecek için ilk adımını at.</p>
-    <a href="#gorevler" class="btn">Görevlere Başla ↓</a>
-  </header>
-
-  <!-- Görev Kartları -->
-  <h2 class="section-title">🎯 Aktif Görevler</h2>
-  <div class="missions" id="gorevler">
-    <div class="mission-card" onclick="tamamla(this)">
-      <h3>Görev 1: Terminali Aç</h3>
-      <p>Termux uygulamasını indir ve ilk komutunu çalıştır.</p>
-      <span class="badge kolay">KOLAY</span>
-    </div>
-    <div class="mission-card" onclick="tamamla(this)">
-      <h3>Görev 2: Dosya Oluştur</h3>
-      <p>Linux komutlarıyla 'notlarim.txt' adında bir dosya oluştur.</p>
-      <span class="badge kolay">KOLAY</span>
-    </div>
-    <div class="mission-card" onclick="tamamla(this)">
-      <h3>Görev 3: Ağ Keşfi</h3>
-      <p>Kendi IP adresini 'ifconfig' komutuyla bul.</p>
-      <span class="badge orta">ORTA</span>
-    </div>
-  </div>
-
-  <!-- Komut Arşivi (Zenginleştirilmiş) -->
-  <h2 class="section-title">📚 Komut Kütüphanesi</h2>
-  <div class="commands">
+  <div class="container">
     
-    <!-- Linux Grubu -->
-    <div class="cmd-group">
-      <h3>🐧 Linux Sistem Komutları</h3>
-      <div class="cmd-item">
-        <span class="cmd-name">ls -la</span>
-        <span class="cmd-desc">Gizli dosyalar dahil tüm dizini listeler.</span>
+    <!-- AI Asistanı -->
+    <div class="ai-box">
+      <h3>🤖 Nova AI Asistanı</h3>
+      <p>Termux, kodlama veya siber güvenlik hakkında merak ettiklerini sor!</p>
+      <div class="terminal-chat" id="chat-box">
+        <div class="chat-line ai">Merhaba! Ben Nova. Sana nasıl yardımcı olabilirim?</div>
       </div>
-      <div class="cmd-item">
-        <span class="cmd-name">cd /dizin/yolu</span>
-        <span class="cmd-desc">Belirtilen dizine geçiş yapar.</span>
-      </div>
-      <div class="cmd-item">
-        <span class="cmd-name">chmod +x script.sh</span>
-        <span class="cmd-desc">Dosyayı çalıştırılabilir yapar.</span>
-      </div>
-      <div class="cmd-item">
-        <span class="cmd-name">ps aux</span>
-        <span class="cmd-desc">Sistemde çalışan tüm işlemleri listeler.</span>
-      </div>
-      <div class="cmd-item">
-        <span class="cmd-name">kill -9 PID</span>
-        <span class="cmd-desc">Belirtilen işlem numarasını zorla kapatır.</span>
+      <div class="input-row">
+        <input type="text" id="chat-input" placeholder="Komut yaz (örn: python kur)">
+        <button onclick="sendMessage()">Gönder</button>
       </div>
     </div>
 
-    <!-- Ağ Grubu -->
-    <div class="cmd-group">
-      <h3>🌐 Ağ ve Güvenlik Komutları</h3>
-      <div class="cmd-item">
-        <span class="cmd-name">ping -c 4 google.com</span>
-        <span class="cmd-desc">Bağlantıyı 4 paket ile test eder.</span>
-      </div>
-      <div class="cmd-item">
-        <span class="cmd-name">ifconfig</span>
-        <span class="cmd-desc">Ağ arayüzü bilgilerini ve IP adresini gösterir.</span>
-      </div>
-      <div class="cmd-item">
-        <span class="cmd-name">nmap -sV hedef_ip</span>
-        <span class="cmd-desc">Hedef sistemin açık portlarını ve servislerini tarar.</span>
-      </div>
-      <div class="cmd-item">
-        <span class="cmd-name">netstat -tuln</span>
-        <span class="cmd-desc">Dinlenen portları ve bağlantıları gösterir.</span>
-      </div>
-      <div class="cmd-item">
-        <span class="cmd-name">curl ifconfig.me</span>
-        <span class="cmd-desc">Dış dünyaya (internete) açılan IP adresinizi gösterir.</span>
+    <!-- Kategori: Kurulum -->
+    <h2 class="category-title">📥 Termux Kurulumu</h2>
+    
+    <div class="code-block">
+      <div class="code-header">⚙️ İlk Kurulum</div>
+      <div class="code-content">
+<pre><span class="comment"># Depolama izni ve paket güncellemesi</span>
+<span class="command">termux-setup-storage</span>
+<span class="command">pkg update -y && pkg upgrade -y</span></pre>
       </div>
     </div>
 
-    <!-- Termux Grubu -->
-    <div class="cmd-group">
-      <h3>📱 Termux ve Mobil Araçlar</h3>
-      <div class="cmd-item">
-        <span class="cmd-name">pkg update && pkg upgrade</span>
-        <span class="cmd-desc">Termux paket listesini ve mevcut araçları günceller.</span>
-      </div>
-      <div class="cmd-item">
-        <span class="cmd-name">pkg install python git</span>
-        <span class="cmd-desc">Python ve Git araçlarını telefona kurar.</span>
-      </div>
-      <div class="cmd-item">
-        <span class="cmd-name">termux-setup-storage</span>
-        <span class="cmd-desc">Termux'un telefon hafızasına erişmesini sağlar.</span>
-      </div>
-      <div class="cmd-item">
-        <span class="cmd-name">pkg install nmap</span>
-        <span class="cmd-desc">Telefondan ağ taraması yapmak için nmap kurar.</span>
+    <!-- Kategori: Linux -->
+    <h2 class="category-title">🐧 Temel Linux Komutları</h2>
+    
+    <div class="code-block">
+      <div class="code-header">📂 Dosya İşlemleri</div>
+      <div class="code-content">
+<pre><span class="command">ls -la</span>        <span class="comment"># Listele</span>
+<span class="command">cd /klasor</span>    <span class="comment"># Dizine gir</span>
+<span class="command">mkdir yeni</span>    <span class="comment"># Klasör oluştur</span>
+<span class="command">rm -rf klasor</span> <span class="comment"># Sil</span></pre>
       </div>
     </div>
 
-    <!-- Python Grubu -->
-    <div class="cmd-group">
-      <h3>🐍 Python ve Scripting</h3>
-      <div class="cmd-item">
-        <span class="cmd-name">python3 script.py</span>
-        <span class="cmd-desc">Yazılmış bir Python dosyasını çalıştırır.</span>
+    <!-- Kategori: Python -->
+    <h2 class="category-title">🐍 Python Rehberi</h2>
+    
+    <div class="code-block">
+      <div class="code-header">🐍 Kurulum ve Çalıştırma</div>
+      <div class="code-content">
+<pre><span class="command">pkg install python -y</span>
+<span class="command">nano test.py</span>   <span class="comment"># Kod yaz</span>
+<span class="command">python test.py</span> <span class="comment"># Çalıştır</span></pre>
       </div>
-      <div class="cmd-item">
-        <span class="cmd-name">pip install requests</span>
-        <span class="cmd-desc">Web istekleri (HTTP) için gerekli kütüphaneyi kurar.</span>
+    </div>
+
+    <!-- Kategori: Programlama Dilleri -->
+    <h2 class="category-title">💻 Programlama Dilleri</h2>
+    
+    <div class="code-block">
+      <div class="code-header">🟢 Node.js (LTS)</div>
+      <div class="code-content">
+<pre><span class="comment"># JavaScript çalışma ortamı</span>
+<span class="command">pkg install nodejs-lts -y</span></pre>
       </div>
-      <div class="cmd-item">
-        <span class="cmd-name">python3 -m http.server</span>
-        <span class="cmd-desc">Bulunduğun dizini yerel bir web sunucusu olarak yayınlar.</span>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">⚙️ C & C++</div>
+      <div class="code-content">
+<pre><span class="comment"># Clang derleyicisi ve kütüphaneleri</span>
+<span class="command">pkg install clang -y</span>
+<span class="command">clang kod.c -o program</span></pre>
       </div>
-      <div class="cmd-item">
-        <span class="cmd-name">import socket</span>
-        <span class="cmd-desc">Ağ bağlantıları kurmak için kullanılan temel Python modülü.</span>
+    </div>
+
+    <!-- Kategori: Tüneller -->
+    <h2 class="category-title">☁️ Tüneller ve Yayınlama</h2>
+    
+    <div class="code-block">
+      <div class="code-header">☁️ Cloudflared</div>
+      <div class="code-content">
+<pre><span class="comment"># Localhost'u internete aç</span>
+<span class="command">pkg install cloudflared -y</span>
+<span class="command">cloudflared tunnel --url http://localhost:8080</span></pre>
       </div>
+    </div>
+
+    <!-- Kategori: Web Geliştirme -->
+    <h2 class="category-title">🌍 Web Geliştirme</h2>
+    
+    <div class="code-block">
+      <div class="code-header">🚀 Yerel Sunucu Başlatma</div>
+      <div class="code-content">
+<pre><span class="command">python -m http.server 8080</span></pre>
+      </div>
+    </div>
+
+    <!-- Hakkımda -->
+    <div class="about-box">
+      <h3>👤 Hakkımda</h3>
+      <p><strong>Nono</strong><br>Mobil cihazlar üzerinden yazılım geliştirmeyi, siber güvenlik araçlarını ve Termux'u keşfetmeyi seviyorum.</p>
+      <p>Bana ulaşmak için: repovahaga@gmail.com</p>
+    </div>
+    
+    <footer>
+      <p>&copy; 2026 CyberAcademy. Tüm hakları saklıdır.</p>
     </div>
 
   </div>
-
-  <!-- Yapay Zeka Asistanı -->
-  <section class="ai-section">
-    <h2>✦ CyberAI Asistanı</h2>
-    <div id="chat-box">
-      <div class="msg ai">Merhaba Nono! Sana komutlar veya siber güvenlik hakkında nasıl yardımcı olabilirim?</div>
-    </div>
-    <div class="input-area">
-      <input type="text" id="chat-input" placeholder="Bir soru yaz (Örn: ağ komutları neler?)...">
-      <button class="btn" onclick="sendMessage()">Gönder</button>
-    </div>
-  </section>
-
-  <footer>
-    <p>&copy; 2024 CyberAcademy. Tüm hakları saklıdır.</p>
-  </footer>
 
   <script>
-    // --- CANLI SAAT ---
-    function saatGuncelle() {
+    // --- CANLI TARİH VE SAAT ---
+    function zamanGuncelle() {
       const simdi = new Date();
-      const saat = String(simdi.getHours()).padStart(2, '0');
-      const dakika = String(simdi.getMinutes()).padStart(2, '0');
-      const saniye = String(simdi.getSeconds()).padStart(2, '0');
-      document.getElementById('saat').innerText = `${saat}:${dakika}:${saniye}`;
+      const secenekler = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+      const zamanStr = simdi.toLocaleDateString('tr-TR', secenekler);
+      document.getElementById('tarih-saat').innerText = zamanStr;
     }
-    setInterval(saatGuncelle, 1000);
-    saatGuncelle();
+    setInterval(zamanGuncelle, 1000);
+    zamanGuncelle();
 
-    // --- SAHTE SİSTEM İSTATİSTİKLERİ ---
-    setInterval(() => {
-      const cpu = Math.floor(Math.random() * 40) + 10;
-      const net = (Math.random() * 5).toFixed(1);
-      document.getElementById('cpu').innerText = cpu + "%";
-      document.getElementById('net').innerText = net + " MB/s";
-    }, 2000);
-
-    // --- GÖREV TAMAMLAMA ---
-    function tamamla(element) {
-      if(element.classList.contains('done')) {
-        element.classList.remove('done');
-        element.style.opacity = '1';
-        element.querySelector('h3').innerText = element.querySelector('h3').innerText.replace('✅ ', '');
-      } else {
-        element.classList.add('done');
-        element.style.opacity = '0.7';
-        element.querySelector('h3').innerText = '✅ ' + element.querySelector('h3').innerText;
-      }
-    }
-
-    // --- CYBER AI SOHBET MANTIĞI ---
+    // --- NOVA AI SOHBET MANTIĞI ---
     const chatBox = document.getElementById('chat-box');
     const chatInput = document.getElementById('chat-input');
 
     function addMessage(text, sender) {
       const div = document.createElement('div');
-      div.className = `msg ${sender}`;
+      div.className = `chat-line ${sender}`;
       div.textContent = text;
       chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
@@ -298,25 +282,22 @@
       message = message.toLowerCase();
       
       if (message.includes('merhaba') || message.includes('selam')) {
-        return "Selam! 👋 Termux, Linux veya siber güvenlikle ilgili ne öğrenmek istersin?";
-      }
-      if (message.includes('linux') || message.includes('komut')) {
-        return "Yukarıdaki 'Komut Kütüphanesi' bölümüne bakabilirsin. 'ls', 'cd', 'chmod', 'ps aux' gibi komutlar en temelleridir.";
+        return "Selam Nono! Termux kütüphanesine hoş geldin. Hangi komutu veya aracı merak ediyorsun?";
       }
       if (message.includes('python')) {
-        return "Python için Termux'ta 'pkg install python' yazarak başlayabilirsin. Ağ işlemleri için 'import socket' kütüphanesine bakmalısın.";
+        return "Python kurmak için 'pkg install python -y' komutunu kullanabilirsin. Dosya çalıştırmak için 'python dosya.py' yazmalısın.";
       }
-      if (message.includes('termux')) {
-        return "Termux, Android'in içinde çalışan bir Linux terminalidir. 'termux-setup-storage' ile dosyalarına erişebilirsin.";
+      if (message.includes('termux') || message.includes('kurulum')) {
+        return "Termux'u F-Droid üzerinden indirmelisin. İlk kurulum için 'termux-setup-storage' ve 'pkg update && pkg upgrade' komutlarını çalıştır.";
       }
-      if (message.includes('güvenlik') || message.includes('hack')) {
-        return "Siber güvenlik önce etik kurallarla başlar. Sistemleri anlamak ve açıkları kapatmak için ağ (network) temellerini öğrenmelisin. 'nmap' aracını araştır.";
+      if (message.includes('linux') || message.includes('komut')) {
+        return "Dosya işlemleri için 'ls', 'cd', 'mkdir', 'rm -rf' komutlarını kullanabilirsin. Yukarıdaki arşivden detaylara bakabilirsin.";
       }
-      if (message.includes('ağ') || message.includes('network')) {
-        return "Ağ komutları için 'ping', 'ifconfig' ve 'netstat' komutlarını kullanabilirsin. Detaylar Komut Kütüphanesinde yazıyor.";
+      if (message.includes('hack') || message.includes('güvenlik')) {
+        return "Siber güvenlik için ağ temellerini ve Linux komutlarını çok iyi bilmelisin. Etik kuralları asla unutma!";
       }
       
-      return "Bunu tam anlayamadım. Bana Linux, Termux, Python veya ağ komutları hakkında soru sorabilirsin!";
+      return "Bunu tam anlayamadım. Termux, Python, Linux komutları veya kurulum hakkında soru sorabilirsin.";
     }
 
     function sendMessage() {
@@ -329,7 +310,7 @@
       setTimeout(() => {
         const response = getAIResponse(text);
         addMessage(response, 'ai');
-      }, 700);
+      }, 600);
     }
 
     chatInput.addEventListener('keypress', function(e) {
