@@ -3,89 +3,226 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CyberAcademy | Etik Siber Güvenlik</title>
+  <title>CyberAcademy | Neon Terminal</title>
   <style>
+    /* Değişkenler ve Renkler */
     :root {
-      --bg-color: #0a0a0f;
-      --surface: #12121a;
-      --primary: #00ffcc;
+      --bg-color: #05050a;
+      --surface: #0f0f1a;
+      --primary: #00ffcc; /* Neon Turkuaz */
+      --secondary: #bd00ff; /* Neon Mor */
       --text-main: #e2e8f0;
-      --text-muted: #94a3b8;
+      --text-muted: #7c8ba1;
+      --border-glow: 0 0 10px rgba(0, 255, 204, 0.3);
     }
+    
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', Courier, monospace; }
-    body { background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; }
     
-    /* Üst Menü */
-    nav { display: flex; justify-content: space-between; padding: 20px; background: var(--surface); border-bottom: 1px solid #1e293b; position: sticky; top: 0; z-index: 10; }
-    nav .logo { font-size: 1.2rem; font-weight: bold; color: var(--primary); }
+    body { 
+      background-color: var(--bg-color); 
+      color: var(--text-main); 
+      line-height: 1.6; 
+      /* Matrix arka plan efekti */
+      background-image: 
+        linear-gradient(rgba(5, 5, 10, 0.9), rgba(5, 5, 10, 0.9)),
+        repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 204, 0.03) 2px, rgba(0, 255, 204, 0.03) 4px);
+    }
     
+    /* Üst Menü ve Saat */
+    nav { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center;
+      padding: 15px 20px; 
+      background: rgba(15, 15, 26, 0.8); 
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--secondary); 
+      position: sticky; 
+      top: 0; 
+      z-index: 10;
+      box-shadow: 0 4px 15px rgba(189, 0, 255, 0.1);
+    }
+    nav .logo { font-size: 1.2rem; font-weight: bold; color: var(--primary); text-shadow: var(--border-glow); }
+    #saat { font-size: 1.1rem; color: var(--secondary); font-weight: bold; letter-spacing: 2px; }
+
     /* Kahraman Bölümü */
     .hero { text-align: center; padding: 60px 20px; }
-    .hero h1 { font-size: 2.5rem; margin-bottom: 15px; }
-    .hero h1 span { color: var(--primary); }
+    .hero h1 { font-size: 2.5rem; margin-bottom: 15px; text-shadow: 0 0 20px rgba(255,255,255,0.1); }
+    .hero h1 span { 
+      color: var(--primary); 
+      text-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary); 
+    }
     .hero p { color: var(--text-muted); max-width: 600px; margin: 0 auto 30px auto; }
-    .btn { background: transparent; color: var(--primary); border: 2px solid var(--primary); padding: 10px 25px; text-decoration: none; font-weight: bold; border-radius: 5px; transition: 0.3s; cursor: pointer; }
-    .btn:hover { background: var(--primary); color: var(--bg-color); }
-    
-    /* Eğitim Kartları */
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; padding: 20px; max-width: 1000px; margin: 0 auto; }
-    .card { background: var(--surface); padding: 20px; border-radius: 8px; border: 1px solid #1e293b; transition: 0.3s; }
-    .card:hover { border-color: var(--primary); transform: translateY(-5px); }
-    .card h3 { color: var(--primary); margin-bottom: 10px; }
-    .card p { color: var(--text-muted); font-size: 0.9rem; }
-    
+    .btn { 
+      background: transparent; 
+      color: var(--primary); 
+      border: 2px solid var(--primary); 
+      padding: 10px 25px; 
+      text-decoration: none; 
+      font-weight: bold; 
+      border-radius: 5px; 
+      transition: 0.3s; 
+      cursor: pointer; 
+      box-shadow: inset 0 0 0 0 var(--primary);
+    }
+    .btn:hover { 
+      background: var(--primary); 
+      color: var(--bg-color); 
+      box-shadow: 0 0 20px var(--primary);
+    }
+
+    /* Açılır Komut Menüsü */
+    .accordion-container { max-width: 800px; margin: 0 auto 40px auto; padding: 0 20px; }
+    .accordion { 
+      background: var(--surface); 
+      border: 1px solid #1e293b; 
+      border-left: 4px solid var(--secondary); 
+      border-radius: 5px; 
+      margin-bottom: 10px; 
+      overflow: hidden;
+      transition: 0.3s;
+    }
+    .accordion:hover { border-left-color: var(--primary); }
+    .accordion-header { 
+      padding: 15px 20px; 
+      cursor: pointer; 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      background: rgba(255,255,255,0.02);
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+    .accordion-header span { color: var(--primary); }
+    .accordion-content { 
+      display: none; 
+      padding: 15px 20px; 
+      background: #0a0a10; 
+      border-top: 1px solid #1e293b;
+      color: var(--text-muted);
+    }
+    .accordion-content code { 
+      display: block; 
+      background: #000; 
+      padding: 10px; 
+      border-radius: 5px; 
+      color: var(--primary); 
+      font-family: monospace; 
+      margin-top: 10px; 
+      border-left: 2px solid var(--primary);
+    }
+
     /* Yapay Zeka Bölümü */
-    .ai-section { max-width: 800px; margin: 40px auto; padding: 20px; background: var(--surface); border-radius: 10px; border: 1px solid #1e293b; }
+    .ai-section { 
+      max-width: 800px; 
+      margin: 20px auto 60px auto; 
+      padding: 20px; 
+      background: var(--surface); 
+      border-radius: 10px; 
+      border: 1px solid var(--secondary); 
+      box-shadow: 0 0 20px rgba(189, 0, 255, 0.1);
+    }
     .ai-section h2 { color: var(--primary); margin-bottom: 15px; text-align: center; }
-    #chat-box { height: 300px; overflow-y: auto; background: var(--bg-color); padding: 15px; border-radius: 8px; border: 1px solid #1e293b; display: flex; flex-direction: column; gap: 10px; }
-    .msg { padding: 10px 15px; border-radius: 5px; max-width: 80%; font-size: 0.9rem; }
-    .msg.ai { background: #1e293b; align-self: flex-start; border-left: 3px solid var(--primary); }
-    .msg.user { background: #38bdf8; color: #000; align-self: flex-end; }
+    #chat-box { 
+      height: 300px; 
+      overflow-y: auto; 
+      background: #05050a; 
+      padding: 15px; 
+      border-radius: 8px; 
+      border: 1px solid #1e293b; 
+      display: flex; 
+      flex-direction: column; 
+      gap: 10px; 
+    }
+    .msg { padding: 10px 15px; border-radius: 5px; max-width: 85%; font-size: 0.9rem; }
+    .msg.ai { 
+      background: #1e293b; 
+      align-self: flex-start; 
+      border-left: 3px solid var(--primary); 
+    }
+    .msg.user { 
+      background: var(--secondary); 
+      color: #fff; 
+      align-self: flex-end;
+    }
     .input-area { display: flex; margin-top: 15px; gap: 10px; }
-    #chat-input { flex: 1; padding: 12px; background: var(--bg-color); border: 1px solid #1e293b; color: white; border-radius: 5px; outline: none; }
-    #chat-input:focus { border-color: var(--primary); }
+    #chat-input { 
+      flex: 1; 
+      padding: 12px; 
+      background: #05050a; 
+      border: 1px solid #1e293b; 
+      color: white; 
+      border-radius: 5px; 
+      outline: none; 
+      font-family: monospace;
+    }
+    #chat-input:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(0, 255, 204, 0.2); }
     
-    footer { text-align: center; padding: 30px; color: var(--text-muted); font-size: 0.8rem; border-top: 1px solid #1e293b; margin-top: 40px; }
+    footer { text-align: center; padding: 30px; color: var(--text-muted); font-size: 0.8rem; border-top: 1px solid #1e293b; }
   </style>
 </head>
 <body>
 
   <nav>
     <div class="logo">⌘ CYBERACADEMY</div>
+    <div id="saat">00:00:00</div>
   </nav>
 
   <header class="hero">
     <h1>Bilgini geliştir.<br><span>Dijital dünyayı keşfet.</span></h1>
     <p>Siber güvenlik, Linux, Termux ve Python öğren. Güvenli bir dijital gelecek için ilk adımını at.</p>
-    <a href="#egitimler" class="btn">Eğitimleri Keşfet ↓</a>
+    <a href="#komutlar" class="btn">Komut Arşivine Git ↓</a>
   </header>
 
-  <section id="egitimler" class="grid">
-    <div class="card">
-      <h3>🐧 Linux</h3>
-      <p>Terminal, dosya sistemi, izinler ve temel komutlar.</p>
+  <!-- Açılır Menülü Komut Arşivi -->
+  <section id="komutlar" class="accordion-container">
+    
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        🐧 Temel Linux Komutları <span>+</span>
+      </div>
+      <div class="accordion-content">
+        Dosya ve dizin işlemleri için en çok kullanılan temel komutlar:
+        <code>ls -la  # Gizli dosyaları dahil listeler</code>
+        <code>cd /var/log # Belirtilen dizine geçiş yapar</code>
+        <code>pwd # Şu an bulunduğun dizini gösterir</code>
+      </div>
     </div>
-    <div class="card">
-      <h3>📱 Termux</h3>
-      <p>Android üzerinde komut satırı ve geliştirme ortamı.</p>
+
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        📱 Termux Kurulum Komutları <span>+</span>
+      </div>
+      <div class="accordion-content">
+        Termux üzerinde Python ve geliştirici araçlarını kurmak için:
+        <code>pkg update && pkg upgrade -y # Paketleri güncelle</code>
+        <code>pkg install python -y # Python'u kur</code>
+        <code>pkg install git -y # Git'i kur</code>
+      </div>
     </div>
-    <div class="card">
-      <h3>🐍 Python</h3>
-      <p>Programlama ve güvenli otomasyon temelleri.</p>
+
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        🌐 Ağ Analiz Komutları <span>+</span>
+      </div>
+      <div class="accordion-content">
+        Ağ bağlantılarını test etmek ve IP öğrenmek için:
+        <code>ping google.com # Bağlantı testi yapar</code>
+        <code>ifconfig # Ağ arayüzü bilgilerini gösterir</code>
+        <code>curl ifconfig.me # Dış IP adresini gösterir</code>
+      </div>
     </div>
-    <div class="card">
-      <h3>🌐 Ağ Güvenliği</h3>
-      <p>IP, DNS, HTTP ve ağların çalışma mantığı.</p>
-    </div>
+
   </section>
 
+  <!-- Yapay Zeka Asistanı -->
   <section class="ai-section">
     <h2>✦ CyberAI Asistanı</h2>
     <div id="chat-box">
-      <div class="msg ai">Merhaba! Ben CyberAI. Siber güvenlik, Linux veya Python hakkında bana soru sorabilirsin.</div>
+      <div class="msg ai">Merhaba Nono! Sana komutlar veya siber güvenlik hakkında nasıl yardımcı olabilirim?</div>
     </div>
     <div class="input-area">
-      <input type="text" id="chat-input" placeholder="Bir soru yaz...">
+      <input type="text" id="chat-input" placeholder="Bir soru yaz (Örn: linux komutları neler?)...">
       <button class="btn" onclick="sendMessage()">Gönder</button>
     </div>
   </section>
@@ -95,6 +232,32 @@
   </footer>
 
   <script>
+    // --- CANLI SAAT ---
+    function saatGuncelle() {
+      const simdi = new Date();
+      const saat = String(simdi.getHours()).padStart(2, '0');
+      const dakika = String(simdi.getMinutes()).padStart(2, '0');
+      const saniye = String(simdi.getSeconds()).padStart(2, '0');
+      document.getElementById('saat').innerText = `${saat}:${dakika}:${saniye}`;
+    }
+    setInterval(saatGuncelle, 1000);
+    saatGuncelle();
+
+    // --- AÇILIR MENÜ (ACCORDION) MANTIĞI ---
+    function toggleAccordion(element) {
+      const content = element.nextElementSibling;
+      const icon = element.querySelector('span');
+      
+      if (content.style.display === "block") {
+        content.style.display = "none";
+        icon.innerText = "+";
+      } else {
+        content.style.display = "block";
+        icon.innerText = "-";
+      }
+    }
+
+    // --- CYBER AI SOHBET MANTIĞI ---
     const chatBox = document.getElementById('chat-box');
     const chatInput = document.getElementById('chat-input');
 
@@ -110,25 +273,22 @@
       message = message.toLowerCase();
       
       if (message.includes('merhaba') || message.includes('selam')) {
-        return "Merhaba Nono! 👋 Sana Linux, Python veya siber güvenlik hakkında nasıl yardımcı olabilirim?";
+        return "Selam! 👋 Termux, Linux veya siber güvenlikle ilgili ne öğrenmek istersin?";
       }
-      if (message.includes('linux') || message.includes('terminal')) {
-        return "Linux, siber güvenliğin temelidir. Dosya sistemini keşfetmek için 'ls', 'cd' ve 'pwd' komutlarını öğrenerek başlayabilirsin.";
+      if (message.includes('linux') || message.includes('komut')) {
+        return "Yukarıdaki 'Temel Linux Komutları' menüsüne tıklayarak en çok kullanılanları görebilirsin. Özellikle 'ls', 'cd' ve 'grep' komutlarını öğrenmeni tavsiye ederim.";
       }
-      if (message.includes('python') || message.includes('yazılım')) {
-        return "Python harika bir seçim! Ağ programlama için 'import socket' kütüphanesini araştırarak başlayabilirsin.";
+      if (message.includes('python')) {
+        return "Python için Termux'ta 'pkg install python' yazarak başlayabilirsin. Script yazmak için harikadır.";
       }
       if (message.includes('termux')) {
-        return "Termux, telefonunda bir Linux terminali çalıştırmana olanak tanır. 'pkg install python' ile Python'u kurabilirsin.";
+        return "Termux, Android'in içinde çalışan bir Linux terminalidir. Yukarıdaki 'Termux Kurulum Komutları' menüsünden adımları görebilirsin.";
       }
-      if (message.includes('güvenlik') || message.includes('siber')) {
-        return "Siber güvenlik sadece hacklemek değildir. Sistemleri korumak ve etik kalmaktır. İzinli sistemlerde çalışmayı unutma!";
-      }
-      if (message.includes('kimsin') || message.includes('adın ne')) {
-        return "Ben CyberAcademy için özel olarak kodlanmış bir yapay zeka asistanıyım. Amacım siber güvenlik öğrenmene yardımcı olmak!";
+      if (message.includes('güvenlik') || message.includes('hack')) {
+        return "Siber güvenlik önce etik kurallarla başlar. Sistemleri anlamak ve açıkları kapatmak için ağ (network) temellerini öğrenmelisin.";
       }
       
-      return "Bunu tam anlayamadım ama öğrenmeye devam! Bana Linux, Termux, Python veya Ağ Güvenliği hakkında sorular sorabilirsin.";
+      return "Bunu tam anlayamadım. Bana Linux, Termux, Python veya ağ komutları hakkında soru sorabilirsin!";
     }
 
     function sendMessage() {
@@ -138,11 +298,10 @@
       addMessage(text, 'user');
       chatInput.value = '';
 
-      // Yapay zeka düşünüyormuş gibi 800ms bekle
       setTimeout(() => {
         const response = getAIResponse(text);
         addMessage(response, 'ai');
-      }, 800);
+      }, 700);
     }
 
     chatInput.addEventListener('keypress', function(e) {
