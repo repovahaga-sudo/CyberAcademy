@@ -104,6 +104,25 @@
     .dict-result { background: var(--terminal-bg); padding: 15px; border-radius: 6px; border-left: 2px solid var(--primary); display: none; }
     .dict-result strong { color: var(--secondary); }
 
+    /* Canlı Terminal */
+    .live-terminal {
+      background: var(--surface); border: 1px solid var(--primary); border-radius: 8px;
+      margin-bottom: 30px; overflow: hidden; backdrop-filter: blur(5px);
+    }
+    .live-terminal .term-header {
+      background: var(--terminal-bg); padding: 10px 15px; border-bottom: 1px solid var(--border);
+      color: var(--primary); font-weight: bold; display: flex; justify-content: space-between;
+    }
+    .live-terminal .term-body {
+      background: #000; padding: 15px; height: 250px; overflow-y: auto;
+      color: var(--text-main); font-size: 0.9rem; line-height: 1.4;
+    }
+    .term-input-row { display: flex; background: #000; padding: 10px 15px; border-top: 1px solid var(--border); }
+    .term-input-row span { color: var(--secondary); margin-right: 10px; font-weight: bold; }
+    .term-input-row input {
+      flex: 1; background: transparent; border: none; color: var(--primary); outline: none; font-family: inherit; font-size: 0.9rem;
+    }
+
     /* Kategori Başlıkları ve Komutlar */
     .category-title { color: #fff; font-size: 1.3rem; margin: 35px 0 15px 0; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .code-block { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 20px; overflow: hidden; backdrop-filter: blur(5px); }
@@ -112,15 +131,17 @@
     .comment { color: var(--text-muted); font-style: italic; }
     .command { color: var(--primary); font-weight: bold; }
 
-    /* Görevler (Challenge) */
-    .challenge-box {
+    /* Ping Simülatörü */
+    .ping-box {
       background: var(--surface); border: 1px solid var(--secondary); border-radius: 8px;
-      padding: 20px; margin-top: 30px; text-align: center; backdrop-filter: blur(5px);
+      padding: 20px; margin-bottom: 30px; backdrop-filter: blur(5px);
     }
-    .challenge-box h3 { color: var(--secondary); margin-bottom: 10px; }
-    .challenge-text { background: var(--terminal-bg); padding: 15px; margin: 15px 0; font-size: 1.2rem; letter-spacing: 2px; border: 1px dashed var(--border); }
-    .challenge-input { width: 100%; padding: 10px; background: var(--terminal-bg); border: 1px solid var(--border); color: #fff; margin-bottom: 10px; text-align: center; }
-    .btn-primary { background: var(--secondary); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+    .ping-box h3 { color: var(--secondary); margin-bottom: 15px; }
+    .ping-input-row { display: flex; gap: 10px; margin-bottom: 15px; }
+    .ping-output {
+      background: #000; padding: 15px; border-radius: 6px; height: 120px; overflow-y: auto;
+      color: var(--primary); font-size: 0.85rem; border-left: 2px solid var(--secondary); display: none;
+    }
 
     /* Sidebar ve Overlay */
     .sidebar { position: fixed; top: 0; right: -300px; width: 280px; height: 100vh; background: var(--surface); border-left: 1px solid var(--border); z-index: 1001; transition: 0.4s; padding: 30px 20px; backdrop-filter: blur(10px); }
@@ -155,26 +176,52 @@
     <span class="sidebar-close" onclick="toggleMenu()">✖</span>
     <h3>// Hızlı Erişim</h3>
     <ul>
-      <li><a href="#sistem" onclick="toggleMenu()">🖥️ Sistem Bilgisi</a></li>
+      <li><a href="#terminal" onclick="toggleMenu()">⌨️ Canlı Terminal</a></li>
+      <li><a href="#ping" onclick="toggleMenu()">📡 Ping Simülatörü</a></li>
       <li><a href="#sozluk" onclick="toggleMenu()">📖 Siber Sözlük</a></li>
-      <li><a href="#gorevler" onclick="toggleMenu()">🎯 Görevler</a></li>
       <li><a href="#kurulum" onclick="toggleMenu()">📥 Termux Kurulumu</a></li>
       <li><a href="#linux" onclick="toggleMenu()">🐧 Temel Linux</a></li>
       <li><a href="#python" onclick="toggleMenu()">🐍 Python Rehberi</a></li>
-      <li><a href="#diller" onclick="toggleMenu()">💻 Programlama Dilleri</a></li>
-      <li><a href="#tuneller" onclick="toggleMenu()">☁️ Tüneller</a></li>
     </ul>
   </div>
 
   <div class="container">
     
-    <div class="sys-info" id="sistem">
+    <div class="sys-info">
       <strong>[SİSTEM TARAMASI]</strong><br>
-      Tarayıcı: <span id="sys-browser">Tespit ediliyor...</span><br>
-      Platform: <span id="sys-platform">Tespit ediliyor...</span><br>
+      Tarayıcı: <span id="sys-browser">Tespit ediliyor...</span> | 
+      Platform: <span id="sys-platform">Tespit ediliyor...</span> | 
       Dil: <span id="sys-lang">Tespit ediliyor...</span>
     </div>
 
+    <!-- CANLI TERMINAL -->
+    <div class="live-terminal" id="terminal">
+      <div class="term-header">
+        <span>Terminal - nono@cyberacademy</span>
+        <span style="color:var(--text-muted); font-size:0.8rem;">v1.0</span>
+      </div>
+      <div class="term-body" id="term-body">
+        <div>CyberAcademy Terminaline Hoş Geldiniz.</div>
+        <div>Kullanılabilir komutlar: <span style="color:var(--primary);">help, date, whoami, clear, matrix, ping</span></div>
+        <br>
+      </div>
+      <div class="term-input-row">
+        <span>nono@termux:~$</span>
+        <input type="text" id="term-input" placeholder="Bir komut yazın..." autocomplete="off">
+      </div>
+    </div>
+
+    <!-- PING SİMÜLATÖRÜ -->
+    <div class="ping-box" id="ping">
+      <h3>📡 Ağ Testi (Ping Simülatörü)</h3>
+      <div class="ping-input-row">
+        <input type="text" class="search-input" id="ping-input" placeholder="Bir adres girin (örn: google.com)" value="google.com">
+        <button class="search-btn" onclick="startPing()">Ping At</button>
+      </div>
+      <div class="ping-output" id="ping-output"></div>
+    </div>
+
+    <!-- AI Asistanı -->
     <div class="ai-box">
       <h3>🤖 Nova AI Asistanı</h3>
       <div class="terminal-chat" id="chat-box">
@@ -186,6 +233,7 @@
       </div>
     </div>
 
+    <!-- Siber Sözlük -->
     <div class="dictionary-box" id="sozluk">
       <h3>📖 Siber Sözlük</h3>
       <div class="search-row">
@@ -196,15 +244,6 @@
         <strong id="dict-word">Terim</strong><br><br>
         <span id="dict-def">Açıklama</span>
       </div>
-    </div>
-
-    <div class="challenge-box" id="gorevler">
-      <h3>🎯 Tersine Mühendislik Görevi</h3>
-      <p style="color:var(--text-muted); font-size:0.9rem;">Aşağıdaki Base64 şifreli metni çöz ve kutucuğa yaz.</p>
-      <div class="challenge-text" id="encoded-text">bWF0cml4</div>
-      <input type="text" class="challenge-input" id="challenge-answer" placeholder="Cevabı buraya yaz...">
-      <button class="btn-primary" onclick="checkChallenge()">Şifreyi Çöz</button>
-      <p id="challenge-status" style="margin-top:10px; font-weight:bold; font-size:0.9rem;"></p>
     </div>
 
     <!-- Kategori: Kurulum -->
@@ -241,35 +280,6 @@
       </div>
     </div>
 
-    <!-- Kategori: Diller -->
-    <h2 class="category-title" id="diller">💻 Programlama Dilleri</h2>
-    <div class="code-block">
-      <div class="code-header">🟢 Node.js (LTS)</div>
-      <div class="code-content">
-<pre><span class="comment"># JavaScript çalışma ortamı</span>
-<span class="command">pkg install nodejs-lts -y</span></pre>
-      </div>
-    </div>
-    <div class="code-block">
-      <div class="code-header">⚙️ C & C++</div>
-      <div class="code-content">
-<pre><span class="comment"># Clang derleyicisi ve kütüphaneleri</span>
-<span class="command">pkg install clang -y</span>
-<span class="command">clang kod.c -o program</span></pre>
-      </div>
-    </div>
-
-    <!-- Kategori: Tüneller -->
-    <h2 class="category-title" id="tuneller">☁️ Tüneller ve Yayınlama</h2>
-    <div class="code-block">
-      <div class="code-header">☁️ Cloudflared</div>
-      <div class="code-content">
-<pre><span class="comment"># Localhost'u internete aç</span>
-<span class="command">pkg install cloudflared -y</span>
-<span class="command">cloudflared tunnel --url http://localhost:8080</span></pre>
-      </div>
-    </div>
-
     <footer>
       <p>&copy; 2026 CyberAcademy. Tüm hakları saklıdır.</p>
     </footer>
@@ -281,7 +291,6 @@
     const ctx = canvas.getContext('2d');
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    
     const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%\"'#&_(),.;:?!\\|{}<>[]^~";
     const fontSize = 16;
     const columns = canvas.width / fontSize;
@@ -293,14 +302,10 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "#00ffcc";
       ctx.font = fontSize + "px monospace";
-      
       for (let i = 0; i < drops.length; i++) {
         const text = letters.charAt(Math.floor(Math.random() * letters.length));
         ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-        
-        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-          drops[i] = 0;
-        }
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
         drops[i]++;
       }
     }
@@ -319,29 +324,79 @@
     const userAgent = navigator.userAgent;
     let browser = "Bilinmiyor";
     if (userAgent.indexOf("Firefox") > -1) browser = "Firefox";
-    else if (userAgent.indexOf("Opera") > -1 || userAgent.indexOf("OPR") > -1) browser = "Opera";
-    else if (userAgent.indexOf("Trident") > -1) browser = "Internet Explorer";
-    else if (userAgent.indexOf("Edge") > -1) browser = "Edge";
     else if (userAgent.indexOf("Chrome") > -1) browser = "Chrome";
     else if (userAgent.indexOf("Safari") > -1) browser = "Safari";
-
     document.getElementById('sys-browser').innerText = browser;
     document.getElementById('sys-platform').innerText = navigator.platform;
     document.getElementById('sys-lang').innerText = navigator.language;
 
-    // --- SİBER SÖZLÜK MANTIĞI (DÜZELTİLDİ) ---
+    // --- CANLI TERMINAL MANTIĞI ---
+    const termInput = document.getElementById('term-input');
+    const termBody = document.getElementById('term-body');
+
+    termInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        const cmd = termInput.value.trim().toLowerCase();
+        termInput.value = '';
+        
+        // Komutu ekrana yaz
+        termBody.innerHTML += `<div><span style="color:var(--secondary)">nono@termux:~$</span> ${cmd}</div>`;
+        
+        let response = "";
+        if (cmd === 'help') {
+          response = "Kullanılabilir komutlar: help, date, whoami, clear, matrix, ping";
+        } else if (cmd === 'date') {
+          response = new Date().toString();
+        } else if (cmd === 'whoami') {
+          response = "nono (CyberAcademy Yöneticisi)";
+        } else if (cmd === 'clear') {
+          termBody.innerHTML = "";
+          return;
+        } else if (cmd === 'matrix') {
+          response = "Matrix modu zaten aktif. Arka plana bak.";
+        } else if (cmd === 'ping') {
+          response = "Ping atmak için yukarıdaki 'Ağ Testi' panelini kullan.";
+        } else if (cmd !== '') {
+          response = `command not found: ${cmd}`;
+        }
+
+        if (response) termBody.innerHTML += `<div>${response}</div><br>`;
+        termBody.scrollTop = termBody.scrollHeight;
+      }
+    });
+
+    // --- PING SİMÜLATÖRÜ MANTIĞI ---
+    function startPing() {
+      const url = document.getElementById('ping-input').value || 'google.com';
+      const output = document.getElementById('ping-output');
+      output.style.display = 'block';
+      output.innerHTML = `<div>PING ${url} (127.0.0.1) 56(84) bytes of data.</div>`;
+      
+      let count = 0;
+      const interval = setInterval(() => {
+        const time = (Math.random() * 20 + 10).toFixed(1); // 10-30ms arasi rastgele
+        output.innerHTML += `<div>64 bytes from ${url}: icmp_seq=${count+1} ttl=64 time=${time} ms</div>`;
+        output.scrollTop = output.scrollHeight;
+        count++;
+        
+        if (count >= 4) {
+          clearInterval(interval);
+          output.innerHTML += `<div><br>--- ${url} ping statistics ---<br>4 packets transmitted, 4 received, 0% packet loss</div>`;
+          output.scrollTop = output.scrollHeight;
+        }
+      }, 800); // 800ms'de bir paket
+    }
+
+    // --- SİBER SÖZLÜK MANTIĞI ---
     const dictionary = {
       "phishing": "Oltalama. Kullanıcıları kandırarak sahte sitelere yönlendirip bilgilerini çalma yöntemi.",
       "malware": "Kötü amaçlı yazılım. Bilgisayara veya telefona zarar vermek için tasarlanmış yazılımlar.",
       "ddos": "Distributed Denial of Service. Bir sunucuyu binlerce istek atarak çökertme saldırısı.",
       "ransomware": "Fidye yazılımı. Dosyaları şifreleyip, açmak için para isteyen zararlı yazılım.",
-      "keylogger": "Tuş kaydedici. Klavyeden yazılanları gizlice kaydeden yazılım.",
-      "exploit": "Bir sistemdeki güvenlik açığını kullanarak yetkisiz erişim sağlayan kod.",
-      "firewall": "Güvenlik duvarı. Ağa giren ve çıkan zararlı trafiği engelleyen sistem."
+      "keylogger": "Tuş kaydedici. Klavyeden yazılanları gizlice kaydeden yazılım."
     };
 
     function searchTerm() {
-      // Harfleri kucuk/buyuk duyarsiz hale getiriyoruz
       const query = document.getElementById('dict-search').value.toLowerCase().trim();
       const resultBox = document.getElementById('dict-result');
       
@@ -351,22 +406,8 @@
         resultBox.style.display = "block";
       } else {
         document.getElementById('dict-word').innerText = "Bulunamadı";
-        document.getElementById('dict-def').innerText = "Lütfen farklı bir terim arayın. (Örn: phishing, malware, ddos)";
+        document.getElementById('dict-def').innerText = "Lütfen farklı bir terim arayın. (Örn: phishing, malware)";
         resultBox.style.display = "block";
-      }
-    }
-
-    // --- GÖREV (CHALLENGE) MANTIĞI ---
-    function checkChallenge() {
-      const answer = document.getElementById('challenge-answer').value.toLowerCase().trim();
-      const status = document.getElementById('challenge-status');
-      
-      if (answer === "matrix") {
-        status.innerText = "✅ TEBRİKLER! Görevi başarıyla çözdün.";
-        status.style.color = "#00ffcc";
-      } else {
-        status.innerText = "❌ HATALI! Tekrar dene.";
-        status.style.color = "#ff3366";
       }
     }
 
@@ -393,10 +434,9 @@
 
     function getAIResponse(message) {
       message = message.toLowerCase();
-      if (message.includes('merhaba')) return "Selam Nono! Termux kütüphanesine hoş geldin.";
+      if (message.includes('merhaba')) return "Selam Nono! Terminale hoş geldin.";
       if (message.includes('python')) return "Python için: pkg install python -y";
-      if (message.includes('matrix')) return "Matrix yağmurunu beğendin mi?";
-      return "Bunu anlayamadım. Termux veya siber güvenlik hakkında soru sorabilirsin.";
+      return "Bunu anlayamadım. Terminali kullanmayı denedin mi? 'help' yazabilirsin.";
     }
 
     function sendMessage() {
