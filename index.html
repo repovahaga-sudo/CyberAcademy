@@ -44,8 +44,11 @@
             font-size: 13px;
             margin-bottom: 20px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            max-height: 100px;
+            overflow-y: auto;
         }
         .sys-log span { color: var(--success-color); }
+        .sys-log .error { color: var(--danger-color); }
 
         /* Ana Panel Konteyneri */
         .panel-container {
@@ -167,7 +170,7 @@
         .modal-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(0,0,0,0.8);
+            background-color: rgba(0,0,0,0.85);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -225,6 +228,62 @@
 
         .modal-body {
             padding: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .input-group input {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px rgba(255, 215, 0, 0.2);
+        }
+
+        .submit-btn {
+            background-color: var(--primary-color);
+            color: #000;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--primary-hover);
+            transform: scale(1.02);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
         }
 
         .data-row {
@@ -301,14 +360,14 @@
             </div>
             <div class="accordion-content">
                 <ul class="item-list">
-                    <li onclick="triggerQuery('E-İmza Sorgu')">E-İmza Sorgu <span class="vip-badge">VIP+</span></li>
-                    <li onclick="triggerQuery('E-Devlet Giriş')">E-Devlet Giriş <span class="vip-badge">VIP+</span></li>
-                    <li onclick="triggerQuery('Kişiye Ait İmza')">Kişiye Ait İmza <span class="vip-badge">VIP+</span></li>
-                    <li onclick="triggerQuery('E-Devlet Vesika')">E-Devlet Vesika <span class="vip-badge">VIP+</span></li>
-                    <li onclick="triggerQuery('Pasaport Bilgileri')">Pasaport Bilgileri <span class="vip-badge">VIP+</span></li>
-                    <li onclick="triggerQuery('QR Kodlu İkametgah')">QR Kodlu İkametgah <span class="vip-badge">VIP+</span></li>
-                    <li onclick="triggerQuery('Adına Kayıtlı GSM')">Adına Kayıtlı GSM <span class="vip-badge">VIP+</span></li>
-                    <li onclick="triggerQuery('E-Nabız Takip')">E-Nabız Takip <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('E-İmza Sorgu')">E-İmza Sorgu <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('E-Devlet Giriş')">E-Devlet Giriş <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('Kişiye Ait İmza')">Kişiye Ait İmza <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('E-Devlet Vesika')">E-Devlet Vesika <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('Pasaport Bilgileri')">Pasaport Bilgileri <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('QR Kodlu İkametgah')">QR Kodlu İkametgah <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('Adına Kayıtlı GSM')">Adına Kayıtlı GSM <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('E-Nabız Takip')">E-Nabız Takip <span class="vip-badge">VIP+</span></li>
                 </ul>
             </div>
         </div>
@@ -321,9 +380,9 @@
             </div>
             <div class="accordion-content">
                 <ul class="item-list">
-                    <li onclick="triggerQuery('WhatsApp Sızma')">WhatsApp Sızma <span class="vip-badge">VIP+</span></li>
-                    <li onclick="triggerQuery('WhatsApp Takip')">WhatsApp Takip <span class="vip-badge">VIP+</span></li>
-                    <li onclick="triggerQuery('WhatsApp Sohbetler')">WhatsApp Sohbetler <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('WhatsApp Sızma')">WhatsApp Sızma <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('WhatsApp Takip')">WhatsApp Takip <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('WhatsApp Sohbetler')">WhatsApp Sohbetler <span class="vip-badge">VIP+</span></li>
                 </ul>
             </div>
         </div>
@@ -336,9 +395,9 @@
             </div>
             <div class="accordion-content">
                 <ul class="item-list">
-                    <li onclick="triggerQuery('Instagram Sızma')">Instagram Sızma <span class="vip-badge">VIP+</span></li>
-                    <li onclick="triggerQuery('Hesap Takip')">Hesap Takip <span class="vip-badge">VIP+</span></li>
-                    <li onclick="triggerQuery('Gizli Hesap İzleme')">Gizli Hesap İzleme <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('Instagram Sızma')">Instagram Sızma <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('Hesap Takip')">Hesap Takip <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('Gizli Hesap İzleme')">Gizli Hesap İzleme <span class="vip-badge">VIP+</span></li>
                 </ul>
             </div>
         </div>
@@ -351,9 +410,9 @@
             </div>
             <div class="accordion-content">
                 <ul class="item-list">
-                    <li onclick="triggerQuery('GSM Sorgulama')">GSM Sorgulama <span class="vip-badge">VIP+</span></li>
-                    <li onclick="triggerQuery('SIM Kart Değiştirme')">SIM Kart Değiştirme <span class="vip-badge">VIP+</span></li>
-                    <li onclick="triggerQuery('Konum Bulma')">Konum Bulma <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('GSM Sorgulama')">GSM Sorgulama <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('SIM Kart Değiştirme')">SIM Kart Değiştirme <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('Konum Bulma')">Konum Bulma <span class="vip-badge">VIP+</span></li>
                 </ul>
             </div>
         </div>
@@ -366,8 +425,8 @@
             </div>
             <div class="accordion-content">
                 <ul class="item-list">
-                    <li onclick="triggerQuery('Galeri Sızma')">Galeri Sızma <span class="vip-badge">VIP+</span></li>
-                    <li onclick="triggerQuery('Fotoğraf Kurtarma')">Fotoğraf Kurtarma <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('Galeri Sızma')">Galeri Sızma <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('Fotoğraf Kurtarma')">Fotoğraf Kurtarma <span class="vip-badge">VIP+</span></li>
                 </ul>
             </div>
         </div>
@@ -380,30 +439,39 @@
             </div>
             <div class="accordion-content">
                 <ul class="item-list">
-                    <li onclick="triggerQuery('TikTok Sızma')">TikTok Sızma <span class="vip-badge">VIP+</span></li>
-                    <li onclick="triggerQuery('Takipçi Sorgulama')">Takipçi Sorgulama <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('TikTok Sızma')">TikTok Sızma <span class="vip-badge">VIP+</span></li>
+                    <li onclick="openQueryModal('Takipçi Sorgulama')">Takipçi Sorgulama <span class="vip-badge">VIP+</span></li>
                 </ul>
             </div>
         </div>
 
     </div>
 
-    <!-- Modal (Sorgu Sonucu Ekranı) -->
+    <!-- Modal (Sorgu Ekranı) -->
     <div class="modal-overlay" id="queryModal">
         <div class="modal-box">
             <div class="modal-header">
-                <h3 id="modalTitle">Sorgu Sonucu</h3>
+                <h3 id="modalTitle">Sorgu</h3>
                 <button class="close-modal" onclick="closeModal()"><i class="fas fa-times"></i></button>
             </div>
             
-            <!-- Yükleniyor Ekranı -->
+            <!-- 1. AŞAMA: HEDEF GİRME EKRANI -->
+            <div class="modal-body" id="inputSection">
+                <div class="input-group">
+                    <label for="targetInput" id="targetLabel">Hedefi Girin:</label>
+                    <input type="text" id="targetInput" placeholder="Örn: kullanici_adi veya 0555...">
+                </div>
+                <button class="submit-btn" onclick="startQuery()"><i class="fas fa-search"></i> Sorgula</button>
+            </div>
+
+            <!-- 2. AŞAMA: YÜKLENİYOR -->
             <div class="loading-spinner" id="loadingSpinner">
                 <i class="fas fa-circle-notch"></i>
                 <span>Sorgulanıyor...</span>
             </div>
 
-            <!-- Sonuç Ekranı -->
-            <div class="modal-body" id="modalBody" style="display: none;">
+            <!-- 3. AŞAMA: SONUÇ EKRANI -->
+            <div class="modal-body" id="resultSection" style="display: none;">
                 <div class="data-row">
                     <span class="data-label">KOMUT:</span>
                     <span class="data-value" id="resCommand">-</span>
@@ -421,6 +489,7 @@
                     <span class="data-value status-success" id="resStatus">İşlem Başarılı!</span>
                 </div>
             </div>
+            
             <div class="modal-footer">
                 [ VIP+ Sorgu Sistemi - Simülasyon ]
             </div>
@@ -428,6 +497,8 @@
     </div>
 
     <script>
+        let currentCommand = "";
+
         // Akordiyon (Açılır Menü) Mantığı
         function toggleAccordion(header) {
             let accordion = header.parentElement;
@@ -454,47 +525,76 @@
         }
 
         // Sistem Logunu Güncelle
-        function updateLog(message) {
+        function updateLog(message, isError = false) {
             let log = document.getElementById('sysLog');
             let time = new Date().toLocaleTimeString('tr-TR');
-            log.innerHTML = `[${time}] ${message}<br>` + log.innerHTML; // Yeni logları en üste ekle
+            let className = isError ? "error" : "";
+            log.innerHTML = `[${time}] <span class="${className}">${message}</span><br>` + log.innerHTML;
         }
 
-        // Sorgu Başlatma (Modal Açma)
-        function triggerQuery(commandName) {
+        // 1. ADIM: Sorguya Tıklandığında İsim Sor
+        function openQueryModal(commandName) {
+            currentCommand = commandName;
             let modal = document.getElementById('queryModal');
             let title = document.getElementById('modalTitle');
-            let spinner = document.getElementById('loadingSpinner');
-            let body = document.getElementById('modalBody');
-
-            // Modalı aç
-            modal.classList.add('active');
+            
+            // Arayüzü sıfırla
             title.innerText = commandName;
-            spinner.style.display = 'flex';
-            body.style.display = 'none';
+            document.getElementById('targetInput').value = '';
+            document.getElementById('inputSection').style.display = 'block';
+            document.getElementById('loadingSpinner').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'none';
 
-            updateLog(`[SYS] ${commandName} sorgusu başlatıldı...`);
+            // Etiketi akıllıca değiştir
+            let label = document.getElementById('targetLabel');
+            if(commandName.includes("TikTok") || commandName.includes("Instagram") || commandName.includes("WhatsApp") || commandName.includes("Gizli Hesap") || commandName.includes("Takipçi")) {
+                label.innerText = "Kullanıcı Adı (Hedef):";
+                document.getElementById('targetInput').placeholder = "@kullaniciadi";
+            } else if(commandName.includes("GSM") || commandName.includes("Telefon") || commandName.includes("SIM")) {
+                label.innerText = "Telefon Numarası (Hedef):";
+                document.getElementById('targetInput').placeholder = "05xx xxx xx xx";
+            } else {
+                label.innerText = "Ad Soyad / TCKN (Hedef):";
+                document.getElementById('targetInput').placeholder = "Örn: Ahmet Yılmaz";
+            }
 
-            // 1.5 Saniye sonra sahte sonucu göster
+            modal.classList.add('active');
+            updateLog(`[SYS] ${commandName} komutu seçildi. Hedef bekleniyor...`);
+        }
+
+        // 2. ADIM: Sorgula Butonuna Basıldığında
+        function startQuery() {
+            let targetValue = document.getElementById('targetInput').value.trim();
+            
+            if(targetValue === '') {
+                updateLog("[HATA] Hedef girilmedi! İşlem iptal edildi.", true);
+                document.getElementById('targetInput').style.borderColor = "var(--danger-color)";
+                setTimeout(() => { document.getElementById('targetInput').style.borderColor = "var(--border-color)"; }, 1000);
+                return;
+            }
+
+            // Ekranları değiştir
+            document.getElementById('inputSection').style.display = 'none';
+            document.getElementById('loadingSpinner').style.display = 'flex';
+            
+            updateLog(`[SYS] ${currentCommand} için '${targetValue}' hedefi sorgulanıyor...`);
+
+            // 2 Saniye sonra sonucu göster
             setTimeout(() => {
-                spinner.style.display = 'none';
-                body.style.display = 'block';
+                document.getElementById('loadingSpinner').style.display = 'none';
+                document.getElementById('resultSection').style.display = 'block';
 
                 // Rastgele IP üret
                 let randomIp = `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
                 
-                // İsim listesi
-                let names = ["Mehmet Kaya", "Ahmet Yılmaz", "Ayşe Demir", "Canan Şahin", "Burak Özçivit", "Zeynep Kaya"];
-                let randomName = names[Math.floor(Math.random() * names.length)];
-
-                // Verileri doldur
-                document.getElementById('resCommand').innerText = commandName;
-                document.getElementById('resTarget').innerText = randomName;
+                // Verileri ekrana bas (Girilen değeri kullanıyoruz)
+                document.getElementById('resCommand').innerText = currentCommand;
+                document.getElementById('resTarget').innerText = targetValue;
                 document.getElementById('resIp').innerText = randomIp;
                 
-                updateLog(`<span>[OK] ${commandName} sorgusu başarıyla tamamlandı.</span>`);
+                updateLog(`[OK] ${currentCommand} sorgusu başarıyla tamamlandı.`);
 
-            }, 1500); // 1.5 saniye bekleme
+            }, 2000); // 2 saniye bekleme
         }
 
         // Modalı Kapat
@@ -502,7 +602,7 @@
             document.getElementById('queryModal').classList.remove('active');
         }
 
-        // Modala tıklayınca kapanmasını engelle (sadece çarpıya veya dışarıya basınca kapanır)
+        // Modala tıklayınca kapanmasını engelle
         document.getElementById('queryModal').addEventListener('click', function(e) {
             if (e.target === this) {
                 closeModal();
