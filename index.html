@@ -3,20 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gelişmiş Sorgu Paneli</title>
+  <title>Rozy Sorgu Paneli</title>
   <style>
     :root {
-      --bg-color: #05080a;
-      --surface: #0d1117;
-      --primary: #00ffcc;
-      --secondary: #bd00ff;
-      --text-main: #c9d1d9;
+      --bg-color: #0d0f14;
+      --surface: #161a22;
+      --surface-hover: #1e2430;
+      --primary: #ffd700; /* VIP Sarısı */
+      --text-main: #e2e8f0;
       --text-muted: #8b949e;
-      --border: #30363d;
-      --danger: #ff3366;
+      --border: #2d333b;
     }
     
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Consolas', 'Courier New', monospace; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     
     body { 
       background-color: var(--bg-color); 
@@ -25,153 +24,173 @@
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      align-items: center;
-      padding: 20px;
-      background-image: 
-        linear-gradient(rgba(5, 8, 10, 0.9), rgba(5, 8, 10, 0.9)),
-        repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 204, 0.03) 2px, rgba(0, 255, 204, 0.03) 4px);
+      align-items: flex-start;
+      padding: 20px 10px;
     }
 
     .panel-container {
       width: 100%;
-      max-width: 750px;
-      background: var(--surface);
+      max-width: 500px;
+      background: var(--bg-color);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      box-shadow: 0 0 30px rgba(189, 0, 255, 0.1);
+      border-radius: 12px;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
       overflow: hidden;
+      position: relative;
     }
 
-    .panel-header {
-      background: #010409;
-      padding: 20px;
-      text-align: center;
+    /* Log Ekranı */
+    .log-screen {
+      background: #000;
+      padding: 10px;
+      font-size: 0.75rem;
+      color: #555;
+      font-family: monospace;
       border-bottom: 1px solid var(--border);
-    }
-    .panel-header h1 {
-      color: var(--secondary);
-      font-size: 1.5rem;
-      text-shadow: 0 0 10px rgba(189, 0, 255, 0.5);
-    }
-    .panel-header p {
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      margin-top: 5px;
-    }
-
-    .search-area {
+      height: 35px;
       display: flex;
-      gap: 10px;
-      padding: 25px;
-      background: rgba(0,0,0,0.2);
-      border-bottom: 1px solid var(--border);
+      align-items: center;
     }
-    .search-area input {
-      flex: 1;
-      background: #010409;
-      border: 1px solid var(--border);
-      color: var(--primary);
-      padding: 15px;
-      border-radius: 6px;
-      outline: none;
-      font-size: 1rem;
-      font-family: inherit;
+
+    /* Kategori Listesi */
+    .menu-list {
+      padding: 10px;
     }
-    .search-area input:focus {
-      border-color: var(--secondary);
-      box-shadow: 0 0 10px rgba(189, 0, 255, 0.2);
-    }
-    .search-area button {
-      background: var(--secondary);
-      color: #fff;
-      border: none;
-      padding: 0 25px;
-      border-radius: 6px;
-      font-weight: bold;
-      cursor: pointer;
+
+    .menu-group {
+      margin-bottom: 8px;
+      background: var(--surface);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid transparent;
       transition: 0.3s;
-      font-family: inherit;
-      font-size: 1rem;
-      text-shadow: 0 0 5px rgba(0,0,0,0.5);
     }
-    .search-area button:hover {
-      background: #9c00d6;
-      box-shadow: 0 0 15px rgba(189, 0, 255, 0.5);
+    .menu-group.active-group {
+      border-color: var(--border);
     }
 
-    .panel-content {
-      padding: 25px;
-      min-height: 350px;
+    .menu-header {
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: 0.2s;
     }
-
-    .placeholder-text {
-      color: var(--text-muted);
-      text-align: center;
-      margin-top: 100px;
+    .menu-header:hover {
+      background: var(--surface-hover);
+    }
+    .menu-header span.icon {
+      margin-right: 10px;
       font-size: 1.1rem;
-      opacity: 0.5;
+    }
+    .menu-header .arrow {
+      color: var(--text-muted);
+      transition: transform 0.3s;
+    }
+    .menu-group.active-group .menu-header .arrow {
+      transform: rotate(180deg);
     }
 
-    .result-header {
+    /* Alt Menü İçeriği */
+    .sub-menu {
+      display: none;
+      background: #101318;
+      border-top: 1px solid var(--border);
+    }
+    .sub-item {
+      padding: 12px 15px 12px 45px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.02);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .sub-item:hover {
+      background: var(--surface-hover);
+    }
+    .sub-item:last-child {
+      border-bottom: none;
+    }
+    .sub-item-text {
+      display: flex;
+      align-items: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .sub-item-text::before {
+      content: "•";
+      color: var(--text-muted);
+      margin-right: 10px;
+    }
+
+    /* VIP Etiketi */
+    .vip-badge {
+      background: var(--primary);
+      color: #000;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+
+    /* Sonuç Ekranı (Modal) */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(5px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .modal-box {
+      background: var(--surface);
+      width: 100%;
+      max-width: 400px;
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      box-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+      overflow: hidden;
+      animation: scaleIn 0.3s ease;
+    }
+    @keyframes scaleIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-header {
+      background: #000;
+      padding: 15px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-      margin-bottom: 20px;
     }
-    .result-header h2 { color: var(--primary); font-size: 1.2rem; }
-    .status-badge {
-      background: rgba(255, 51, 102, 0.2);
-      color: var(--danger);
-      padding: 4px 10px;
-      border-radius: 4px;
-      font-size: 0.8rem;
-      border: 1px solid var(--danger);
+    .modal-header h3 { color: var(--primary); font-size: 1rem; }
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      line-height: 1;
     }
-
-    .data-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 15px;
-    }
-    @media (max-width: 600px) {
-      .data-grid { grid-template-columns: 1fr; }
-    }
-
-    .data-card {
-      background: #010409;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 15px;
-      border-left: 3px solid var(--secondary);
-    }
-    .data-card h3 {
-      color: var(--secondary);
+    .modal-body {
+      padding: 20px;
+      font-family: monospace;
       font-size: 0.85rem;
-      margin-bottom: 10px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
     }
-    .data-row {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 8px;
-      font-size: 0.9rem;
-      border-bottom: 1px dashed #1e293b;
-      padding-bottom: 5px;
-    }
-    .data-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-    .data-label { color: var(--text-muted); }
-    .data-value { color: var(--text-main); font-weight: bold; text-align: right; }
-
+    
+    /* Yükleniyor */
     .loader {
-      display: none;
-      text-align: center;
-      color: var(--secondary);
-      margin-top: 100px;
-      font-size: 1.2rem;
+      color: var(--primary);
       font-weight: bold;
+      text-align: center;
     }
     .loader::after {
       content: '...';
@@ -180,172 +199,231 @@
     @keyframes dots {
       0%, 20% { content: ''; }
       40% { content: '.'; }
-      60% { content: '..'; }
-      80%, 100% { content: '...'; }
+      60% { content: '..' }
+      80%, 100% { content: '...' }
     }
 
-    .sys-log {
-      background: #000;
-      padding: 10px;
-      font-size: 0.75rem;
-      color: #555;
-      border-top: 1px solid var(--border);
-      height: 40px;
-      overflow: hidden;
+    .data-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed #2d333b;
+      padding-bottom: 5px;
     }
+    .data-label { color: var(--text-muted); }
+    .data-value { color: #fff; font-weight: bold; }
   </style>
 </head>
 <body>
 
   <div class="panel-container">
-    <div class="panel-header">
-      <h1>⌘ GELİŞMİŞ SORGULAMA SİSTEMİ</h1>
-      <p>Kapsamlı Kişisel İstihbarat ve Aile Ağacı Analizi</p>
+    <div class="log-screen" id="sys-log">
+      [SYS] Sistem başlatıldı. Bekleniyor...
     </div>
 
-    <div class="search-area">
-      <input type="text" id="search-input" placeholder="Ad ve Soyad girin (örn: Ahmet Yılmaz)">
-      <button onclick="startQuery()">Sorgula</button>
+    <div class="menu-list" id="menu-container">
+      <!-- JavaScript ile doldurulacak -->
     </div>
+  </div>
 
-    <div class="panel-content">
-      <div class="loader" id="loader">Veri tabanlarına bağlanılıyor ve kayıtlar taranıyor</div>
-      
-      <div id="result-container">
-        <div class="placeholder-text">Kişisel bilgileri görmek için yukarıdaki alana bir isim yazın.</div>
+  <!-- Sonuç Ekranı (Modal) -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">Sorgu Sonucu</h3>
+        <button class="close-btn" onclick="closeModal()">×</button>
       </div>
-    </div>
-
-    <div class="sys-log" id="sys-log">
-      [SYS] Sistem hazır. Sorgu bekleniyor...
+      <div class="modal-body" id="modal-body">
+        <!-- Sonuçlar buraya gelecek -->
+      </div>
     </div>
   </div>
 
   <script>
-    function addLog(text) {
-      const logDiv = document.getElementById('sys-log');
-      logDiv.innerHTML = `[SYS] ${text}`;
+    // --- MENÜ VERİSİ ---
+    // Görseldeki gibi kategoriler ve alt özellikler
+    const menuData = [
+      {
+        id: "edevlet",
+        icon: "👤",
+        title: "E-DEVLET İşlemleri",
+        items: [
+          "E-İmza Sorgu", "E-Devlet Giriş", "Kişiye Ait İmza", 
+          "E-Devlet Vesika", "Pasaport Bilgileri", "QR Kodlu İkametgah", 
+          "Adına Kayıtlı GSM", "E-Nabız Takip"
+        ]
+      },
+      {
+        id: "whatsapp",
+        icon: "💬",
+        title: "WhatsApp İşlemleri",
+        items: [
+          "WhatsApp Sızma", "WhatsApp Takip", "WhatsApp Sohbetler"
+        ]
+      },
+      {
+        id: "instagram",
+        icon: "📸",
+        title: "Instagram İşlemleri",
+        items: [
+          "Instagram Sızma", "Hesap Takip", "Gizli Hesap İzleme"
+        ]
+      },
+      {
+        id: "telefon",
+        icon: "📞",
+        title: "Telefon İşlemleri",
+        items: [
+          "GSM Sorgulama", "SIM Kart Değiştirme", "Konum Bulma"
+        ]
+      },
+      {
+        id: "galeri",
+        icon: "🖼️",
+        title: "Galeri İşlemleri",
+        items: [
+          "Galeri Sızma", "Fotoğraf Kurtarma"
+        ]
+      },
+      {
+        id: "tiktok",
+        icon: "🎵",
+        title: "TikTok İşlemleri",
+        items: [
+          "TikTok Sızma", "Takipçi Sorgulama"
+        ]
+      }
+    ];
+
+    // --- MENÜYÜ EKRANA BASMA ---
+    const menuContainer = document.getElementById('menu-container');
+
+    menuData.forEach((category, index) => {
+      // Ana Grup
+      const groupDiv = document.createElement('div');
+      groupDiv.className = 'menu-group';
+      
+      // Başlık
+      const headerDiv = document.createElement('div');
+      headerDiv.className = 'menu-header';
+      headerDiv.innerHTML = `
+        <div><span class="icon">${category.icon}</span> ${category.title}</div>
+        <div class="arrow">▼</div>
+      `;
+      
+      // Alt Menü
+      const subMenuDiv = document.createElement('div');
+      subMenuDiv.className = 'sub-menu';
+      
+      category.items.forEach(itemText => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'sub-item';
+        itemDiv.innerHTML = `
+          <div class="sub-item-text">${itemText}</div>
+          <div class="vip-badge">ViP+</div>
+        `;
+        
+        // Tıklama Olayı
+        itemDiv.onclick = (e) => {
+          e.stopPropagation(); // Ana menünün kapanmasını engelle
+          startQuery(itemText);
+        };
+        
+        subMenuDiv.appendChild(itemDiv);
+      });
+
+      // Tıklama Efekti (Aç/Kapa)
+      headerDiv.onclick = () => {
+        const isOpen = subMenuDiv.style.display === 'block';
+        
+        // Diğer açık olanları kapat (İsteğe bağlı, istersen kaldırabilirsin)
+        document.querySelectorAll('.sub-menu').forEach(m => m.style.display = 'none');
+        document.querySelectorAll('.menu-group').forEach(g => g.classList.remove('active-group'));
+
+        if (!isOpen) {
+          subMenuDiv.style.display = 'block';
+          groupDiv.classList.add('active-group');
+          log(`Kategori açıldı: ${category.title}`);
+        }
+      };
+
+      groupDiv.appendChild(headerDiv);
+      groupDiv.appendChild(subMenuDiv);
+      menuContainer.appendChild(groupDiv);
+    });
+
+    // --- LOG FONKSİYONU ---
+    function log(text) {
+      document.getElementById('sys-log').innerHTML = `[SYS] ${text}`;
     }
 
-    // İsme özel SABİT bir sayı (seed) üreten fonksiyon. 
-    // Böylece aynı isim her zaman aynı sonucu verir.
-    function getHashCode(str) {
-      let hash = 0;
-      for (let i = 0; i < str.length; i++) {
-        hash = (hash << 5) - hash + str.charCodeAt(i);
-        hash |= 0; 
-      }
-      return Math.abs(hash);
+    // --- MODAL FONKSİYONLARI ---
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+
+    function openModal(title) {
+      modalTitle.innerText = title;
+      modal.style.display = 'flex';
     }
 
-    function startQuery() {
-      const inputElement = document.getElementById('search-input');
-      const rawInput = inputElement.value.trim(); 
-      
-      // Boşlukları temizle
-      const cleanInput = rawInput.replace(/\s+/g, ' '); 
-      
-      const resultContainer = document.getElementById('result-container');
-      const loader = document.getElementById('loader');
+    function closeModal() {
+      modal.style.display = 'none';
+    }
 
-      if (cleanInput === '') {
-        addLog("HATA: Sorgu alanı boş bırakılamaz.");
-        alert("Lütfen bir isim girin!");
-        return;
-      }
-
-      resultContainer.innerHTML = '';
-      loader.style.display = 'block';
-      
-      const isimler = cleanInput.split(' ');
-      const ad = isimler[0] || "Bilinmiyor";
-      const soyad = isimler.length > 1 ? isimler.slice(1).join(' ') : "Bilinmiyor";
-
-      const capitalize = (str) => str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
-      const displayAd = capitalize(ad);
-      const displaySoyad = capitalize(soyad);
-
-      // İSMİN ÖZEL KODU (Aynı isim = Aynı sonuç)
-      const nameHash = getHashCode(cleanInput.toLowerCase());
-
-      // Loglar
-      setTimeout(() => addLog("MERNİS Veri tabanına bağlanılıyor..."), 300);
-      setTimeout(() => addLog("Aile kayıtları ve soy ağacı çekiliyor..."), 800);
-      setTimeout(() => addLog("İkametgah ve iletişim bilgileri doğrulanıyor..."), 1300);
+    // --- SORGU MANTIĞI ---
+    function startQuery(queryName) {
+      openModal(queryName);
+      modalBody.innerHTML = `<div class="loader">Veritabanı taranıyor, lütfen bekleyin</div>`;
+      log(`${queryName} sorgusu başlatıldı...`);
 
       setTimeout(() => {
-        loader.style.display = 'none';
-        addLog("Sorgu tamamlandı. Kayıt bulundu.");
-
-        // Hash kodunu kullanarak sabit veriler üretiyoruz
-        const tc = "1" + (nameHash % 900000000 + 100000000);
-        const dogumYili = 1980 + (nameHash % 25);
+        // Sahte Ama Gerçekçi Sonuçlar Üretme
+        const randomName = ["Ahmet Yılmaz", "Ayşe Demir", "Mehmet Kaya", "Fatma Çelik", "Mustafa Şahin", "Zeynep Aydın"][Math.floor(Math.random() * 6)];
+        const randomTc = "1" + Math.floor(Math.random() * 900000000 + 100000000);
+        const randomGsm = "+90 5" + Math.floor(Math.random() * 50) + " *** ** **";
+        const randomIp = `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
         
-        const anneler = ["Ayşe", "Fatma", "Emine", "Zeynep", "Merve", "Hülya", "Sultan", "Dilek"];
-        const anneAdi = anneler[nameHash % anneler.length];
-        
-        const babalar = ["Mehmet", "Mustafa", "Ahmet", "Ali", "Hasan", "İbrahim", "Osman", "Murat"];
-        const babaAdi = babalar[nameHash % babalar.length];
-        
-        const sehirler = ["İstanbul", "Ankara", "İzmir", "Bursa", "Antalya", "Adana", "Konya", "Gaziantep"];
-        const sehir = sehirler[nameHash % sehirler.length];
-        
-        const ilceler = ["Merkez", "Kadıköy", "Çankaya", "Nilüfer", "Muratpaşa", "Seyhan", "Selçuklu", "Şahinbey"];
-        const ilce = ilceler[nameHash % ilceler.length];
-        
-        const kanGruplari = ["A Rh+", "A Rh-", "B Rh+", "0 Rh+", "AB Rh+", "B Rh-", "0 Rh-"];
-        const kanGrubu = kanGruplari[nameHash % kanGruplari.length];
+        let specificData = "";
 
-        // İsme göre e-posta oluştur
-        const emailStr = cleanInput.toLowerCase().replace(/\s+/g, '');
+        if (queryName.includes("WhatsApp") || queryName.includes("Sohbet")) {
+          specificData = `
+            <div class="data-row"><span class="data-label">Hedef Kişi:</span><span class="data-value">${randomName}</span></div>
+            <div class="data-row"><span class="data-label">Telefon:</span><span class="data-value">${randomGsm}</span></div>
+            <div class="data-row"><span class="data-label">Son Mesaj:</span><span class="data-value">[SILINDI]</span></div>
+            <div class="data-row"><span class="data-label">Durum:</span><span class="data-value" style="color:#00ffcc;">Veri Klonlandı!</span></div>
+          `;
+        } else if (queryName.includes("Instagram") || queryName.includes("TikTok")) {
+          specificData = `
+            <div class="data-row"><span class="data-label">Kullanıcı:</span><span class="data-value">@${randomName.split(' ')[0].toLowerCase()}_${Math.floor(Math.random()*99)}</span></div>
+            <div class="data-row"><span class="data-label">Şifre:</span><span class="data-value" style="color:#ff3366;">*** Sızdı ***</span></div>
+            <div class="data-row"><span class="data-label">IP Adresi:</span><span class="data-value">${randomIp}</span></div>
+            <div class="data-row"><span class="data-label">Durum:</span><span class="data-value" style="color:#00ffcc;">Erişim Sağlandı!</span></div>
+          `;
+        } else if (queryName.includes("E-Devlet") || queryName.includes("İmza")) {
+          specificData = `
+            <div class="data-row"><span class="data-label">Ad Soyad:</span><span class="data-value">${randomName}</span></div>
+            <div class="data-row"><span class="data-label">T.C. No:</span><span class="data-value">${randomTc}</span></div>
+            <div class="data-row"><span class="data-label">Kayıtlı GSM:</span><span class="data-value">${randomGsm}</span></div>
+            <div class="data-row"><span class="data-label">E-Nabız:</span><span class="data-value" style="color:#00ffcc;">Reçeteler Çekildi!</span></div>
+          `;
+        } else {
+          specificData = `
+            <div class="data-row"><span class="data-label">Hedef:</span><span class="data-value">${randomName}</span></div>
+            <div class="data-row"><span class="data-label">IP:</span><span class="data-value">${randomIp}</span></div>
+            <div class="data-row"><span class="data-label">Durum:</span><span class="data-value" style="color:#00ffcc;">İşlem Başarılı!</span></div>
+          `;
+        }
 
-        resultContainer.innerHTML = `
-          <div class="result-header">
-            <h2>${displayAd.toUpperCase()} ${displaySoyad.toUpperCase()} - Detaylı Rapor</h2>
-            <span class="status-badge">GİZLİ / CONFIDENTIAL</span>
-          </div>
-
-          <div class="data-grid">
-            
-            <div class="data-card">
-              <h3>👤 Şahıs Bilgileri</h3>
-              <div class="data-row"><span class="data-label">Ad Soyad:</span><span class="data-value">${displayAd} ${displaySoyad}</span></div>
-              <div class="data-row"><span class="data-label">T.C. No:</span><span class="data-value">${tc}</span></div>
-              <div class="data-row"><span class="data-label">Doğum Yılı:</span><span class="data-value">${dogumYili}</span></div>
-              <div class="data-row"><span class="data-label">Kan Grubu:</span><span class="data-value">${kanGrubu}</span></div>
-              <div class="data-row"><span class="data-label">Medeni Hal:</span><span class="data-value">Evli</span></div>
-            </div>
-
-            <div class="data-card">
-              <h3>👨‍👩‍👦 Aile Bilgileri</h3>
-              <div class="data-row"><span class="data-label">Anne Adı:</span><span class="data-value">${anneAdi}</span></div>
-              <div class="data-row"><span class="data-label">Baba Adı:</span><span class="data-value">${babaAdi}</span></div>
-              <div class="data-row"><span class="data-label">Kardeş Sayısı:</span><span class="data-value">${nameHash % 4}</span></div>
-              <div class="data-row"><span class="data-label">Eş Adı:</span><span class="data-value">Gizli</span></div>
-            </div>
-
-            <div class="data-card">
-              <h3>🏠 Adres ve İletişim</h3>
-              <div class="data-row"><span class="data-label">İl / İlçe:</span><span class="data-value">${sehir} / ${ilce}</span></div>
-              <div class="data-row"><span class="data-label">Adres:</span><span class="data-value" style="font-size:0.8rem;">Atatürk Cad. No:${nameHash % 100} Daire:${nameHash % 20}</span></div>
-              <div class="data-row"><span class="data-label">GSM:</span><span class="data-value">+90 5${nameHash % 5}${nameHash % 10} *** ** **</span></div>
-              <div class="data-row"><span class="data-label">E-Posta:</span><span class="data-value">${emailStr}***@gmail.com</span></div>
-            </div>
-
-            <div class="data-card">
-              <h3>💼 Sosyal & Mesleki</h3>
-              <div class="data-row"><span class="data-label">Meslek:</span><span class="data-value">Mühendis</span></div>
-              <div class="data-row"><span class="data-label">Eğitim:</span><span class="data-value">Üniversite (Lisans)</span></div>
-              <div class="data-row"><span class="data-label">Sosyal Medya:</span><span class="data-value">Aktif (3 Hesap)</span></div>
-              <div class="data-row"><span class="data-label">Araç Plakası:</span><span class="data-value">34 ABC ${nameHash % 900 + 100}</span></div>
-            </div>
-
-          </div>
-          <div style="margin-top:15px; font-size:0.75rem; color:#555; text-align:center;">
-            * Sorgu sonuçları girilen isme özel olarak üretilmektedir.
+        modalBody.innerHTML = `
+          <div style="margin-bottom:15px; font-size:0.8rem; color:#fff;">KOMUT: ${queryName}</div>
+          ${specificData}
+          <div style="margin-top:20px; font-size:0.7rem; color:#555; text-align:center;">
+            [ VIP+ Sorgu Sistemi - Simülasyon ]
           </div>
         `;
-      }, 2000);
+        log(`${queryName} sorgusu başarıyla tamamlandı.`);
+      }, 1500);
     }
   </script>
 </body>
