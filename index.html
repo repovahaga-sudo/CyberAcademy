@@ -59,7 +59,6 @@
       margin-top: 5px;
     }
 
-    /* Arama Alanı */
     .search-area {
       display: flex;
       gap: 10px;
@@ -100,7 +99,6 @@
       box-shadow: 0 0 15px rgba(189, 0, 255, 0.5);
     }
 
-    /* Sonuç Ekranı */
     .panel-content {
       padding: 25px;
       min-height: 350px;
@@ -167,7 +165,6 @@
     .data-label { color: var(--text-muted); }
     .data-value { color: var(--text-main); font-weight: bold; text-align: right; }
 
-    /* Yükleniyor */
     .loader {
       display: none;
       text-align: center;
@@ -187,7 +184,6 @@
       80%, 100% { content: '...'; }
     }
 
-    /* Log Ekranı */
     .sys-log {
       background: #000;
       padding: 10px;
@@ -226,19 +222,27 @@
   </div>
 
   <script>
-    // --- SİSTEM LOGLARI İÇİN YARDIMCI FONKSİYON ---
     function addLog(text) {
       const logDiv = document.getElementById('sys-log');
       logDiv.innerHTML = `[SYS] ${text}`;
     }
 
-    // --- SORGULAMA MANTIĞI ---
+    // İsme özel SABİT bir sayı (seed) üreten fonksiyon. 
+    // Böylece aynı isim her zaman aynı sonucu verir.
+    function getHashCode(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = (hash << 5) - hash + str.charCodeAt(i);
+        hash |= 0; 
+      }
+      return Math.abs(hash);
+    }
+
     function startQuery() {
-      // 1. GİRDİYİ TEMİZLE VE KONTROL ET
       const inputElement = document.getElementById('search-input');
       const rawInput = inputElement.value.trim(); 
       
-      // Boşlukları temizle ve baş harfleri büyüt
+      // Boşlukları temizle
       const cleanInput = rawInput.replace(/\s+/g, ' '); 
       
       const resultContainer = document.getElementById('result-container');
@@ -250,39 +254,50 @@
         return;
       }
 
-      // Yükleniyor ekranını göster
       resultContainer.innerHTML = '';
       loader.style.display = 'block';
       
-      // İsmi parçalara ayır (Eğer sadece tek bir kelime yazılırsa diye kontrol eklendi)
       const isimler = cleanInput.split(' ');
       const ad = isimler[0] || "Bilinmiyor";
       const soyad = isimler.length > 1 ? isimler.slice(1).join(' ') : "Bilinmiyor";
 
-      // Baş harfleri büyütme fonksiyonu
       const capitalize = (str) => str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
-
       const displayAd = capitalize(ad);
       const displaySoyad = capitalize(soyad);
 
-      // Logları sırayla ekrana bas (Gerçekçilik için)
+      // İSMİN ÖZEL KODU (Aynı isim = Aynı sonuç)
+      const nameHash = getHashCode(cleanInput.toLowerCase());
+
+      // Loglar
       setTimeout(() => addLog("MERNİS Veri tabanına bağlanılıyor..."), 300);
       setTimeout(() => addLog("Aile kayıtları ve soy ağacı çekiliyor..."), 800);
       setTimeout(() => addLog("İkametgah ve iletişim bilgileri doğrulanıyor..."), 1300);
 
-      // 2 saniye sonra sonucu göster
       setTimeout(() => {
         loader.style.display = 'none';
         addLog("Sorgu tamamlandı. Kayıt bulundu.");
 
-        // Sahte Rastgele Veriler
-        const tc = "1" + Math.floor(Math.random()*9) + Math.floor(Math.random()*100000000);
-        const dogumYili = 1980 + Math.floor(Math.random()*25);
-        const anneAdi = ["Ayşe", "Fatma", "Emine", "Zeynep", "Merve"][Math.floor(Math.random()*5)];
-        const babaAdi = ["Mehmet", "Mustafa", "Ahmet", "Ali", "Hasan"][Math.floor(Math.random()*5)];
-        const sehir = ["İstanbul", "Ankara", "İzmir", "Bursa", "Antalya"][Math.floor(Math.random()*5)];
-        const ilce = ["Merkez", "Kadıköy", "Çankaya", "Nilüfer", "Muratpaşa"][Math.floor(Math.random()*5)];
-        const kanGrubu = ["A Rh+", "A Rh-", "B Rh+", "0 Rh+", "AB Rh+"][Math.floor(Math.random()*5)];
+        // Hash kodunu kullanarak sabit veriler üretiyoruz
+        const tc = "1" + (nameHash % 900000000 + 100000000);
+        const dogumYili = 1980 + (nameHash % 25);
+        
+        const anneler = ["Ayşe", "Fatma", "Emine", "Zeynep", "Merve", "Hülya", "Sultan", "Dilek"];
+        const anneAdi = anneler[nameHash % anneler.length];
+        
+        const babalar = ["Mehmet", "Mustafa", "Ahmet", "Ali", "Hasan", "İbrahim", "Osman", "Murat"];
+        const babaAdi = babalar[nameHash % babalar.length];
+        
+        const sehirler = ["İstanbul", "Ankara", "İzmir", "Bursa", "Antalya", "Adana", "Konya", "Gaziantep"];
+        const sehir = sehirler[nameHash % sehirler.length];
+        
+        const ilceler = ["Merkez", "Kadıköy", "Çankaya", "Nilüfer", "Muratpaşa", "Seyhan", "Selçuklu", "Şahinbey"];
+        const ilce = ilceler[nameHash % ilceler.length];
+        
+        const kanGruplari = ["A Rh+", "A Rh-", "B Rh+", "0 Rh+", "AB Rh+", "B Rh-", "0 Rh-"];
+        const kanGrubu = kanGruplari[nameHash % kanGruplari.length];
+
+        // İsme göre e-posta oluştur
+        const emailStr = cleanInput.toLowerCase().replace(/\s+/g, '');
 
         resultContainer.innerHTML = `
           <div class="result-header">
@@ -305,16 +320,16 @@
               <h3>👨‍👩‍👦 Aile Bilgileri</h3>
               <div class="data-row"><span class="data-label">Anne Adı:</span><span class="data-value">${anneAdi}</span></div>
               <div class="data-row"><span class="data-label">Baba Adı:</span><span class="data-value">${babaAdi}</span></div>
-              <div class="data-row"><span class="data-label">Kardeş Sayısı:</span><span class="data-value">${Math.floor(Math.random()*4)}</span></div>
+              <div class="data-row"><span class="data-label">Kardeş Sayısı:</span><span class="data-value">${nameHash % 4}</span></div>
               <div class="data-row"><span class="data-label">Eş Adı:</span><span class="data-value">Gizli</span></div>
             </div>
 
             <div class="data-card">
               <h3>🏠 Adres ve İletişim</h3>
               <div class="data-row"><span class="data-label">İl / İlçe:</span><span class="data-value">${sehir} / ${ilce}</span></div>
-              <div class="data-row"><span class="data-label">Adres:</span><span class="data-value" style="font-size:0.8rem;">Atatürk Cad. No:${Math.floor(Math.random()*100)} Daire:${Math.floor(Math.random()*20)}</span></div>
-              <div class="data-row"><span class="data-label">GSM:</span><span class="data-value">+90 5${Math.floor(Math.random()*5)}${Math.floor(Math.random()*10)} *** ** **</span></div>
-              <div class="data-row"><span class="data-label">E-Posta:</span><span class="data-value">${displayAd.toLowerCase()}***@gmail.com</span></div>
+              <div class="data-row"><span class="data-label">Adres:</span><span class="data-value" style="font-size:0.8rem;">Atatürk Cad. No:${nameHash % 100} Daire:${nameHash % 20}</span></div>
+              <div class="data-row"><span class="data-label">GSM:</span><span class="data-value">+90 5${nameHash % 5}${nameHash % 10} *** ** **</span></div>
+              <div class="data-row"><span class="data-label">E-Posta:</span><span class="data-value">${emailStr}***@gmail.com</span></div>
             </div>
 
             <div class="data-card">
@@ -322,12 +337,12 @@
               <div class="data-row"><span class="data-label">Meslek:</span><span class="data-value">Mühendis</span></div>
               <div class="data-row"><span class="data-label">Eğitim:</span><span class="data-value">Üniversite (Lisans)</span></div>
               <div class="data-row"><span class="data-label">Sosyal Medya:</span><span class="data-value">Aktif (3 Hesap)</span></div>
-              <div class="data-row"><span class="data-label">Araç Plakası:</span><span class="data-value">34 ABC ${Math.floor(Math.random()*900)+100}</span></div>
+              <div class="data-row"><span class="data-label">Araç Plakası:</span><span class="data-value">34 ABC ${nameHash % 900 + 100}</span></div>
             </div>
 
           </div>
           <div style="margin-top:15px; font-size:0.75rem; color:#555; text-align:center;">
-            * Bu arayüz eğitim/deneme amaçlı kurgusal veriler üretir. Gerçek bir veri tabanına bağlı değildir.
+            * Sorgu sonuçları girilen isme özel olarak üretilmektedir.
           </div>
         `;
       }, 2000);
