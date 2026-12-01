@@ -52,22 +52,19 @@
     .login-btn:hover { background: #e6c200; box-shadow: 0 0 15px rgba(255, 215, 0, 0.4); }
     .error-msg { color: var(--danger); font-size: 0.85rem; margin-top: 15px; display: none; font-weight: bold; }
 
-    /* --- ADMIN (KEY ÜRETME) EKRANI --- */
+    /* --- ADMIN (KEY LİSTESİ) EKRANI --- */
     #admin-screen {
       display: none; width: 100%; max-width: 500px; background: var(--surface);
       border: 1px solid var(--primary); border-radius: 12px;
       padding: 25px; box-shadow: 0 0 30px rgba(255, 215, 0, 0.1);
     }
     #admin-screen h2 { color: var(--primary); margin-bottom: 15px; text-align: center; }
-    .key-list { background: #000; padding: 15px; border-radius: 8px; height: 250px; overflow-y: auto; border: 1px solid var(--border); margin-bottom: 15px; }
-    .key-item { padding: 10px; border-bottom: 1px dashed var(--border); display: flex; justify-content: space-between; align-items: center; font-family: monospace; font-size: 0.85rem; }
+    .key-list { background: #000; padding: 15px; border-radius: 8px; height: 300px; overflow-y: auto; border: 1px solid var(--border); margin-bottom: 15px; }
+    .key-item { padding: 12px 10px; border-bottom: 1px dashed var(--border); display: flex; justify-content: space-between; align-items: center; font-family: monospace; font-size: 0.9rem; }
     .key-item:last-child { border-bottom: none; }
-    .key-code { color: var(--success); font-weight: bold; }
-    .key-package { color: var(--text-muted); font-size: 0.75rem; }
-    .admin-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .admin-btn { padding: 10px; background: #1e2430; border: 1px solid var(--border); color: #fff; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
-    .admin-btn:hover { background: var(--primary); color: #000; }
-
+    .key-code { color: var(--success); font-weight: bold; font-size: 1rem; }
+    .key-package { color: var(--primary); font-size: 0.8rem; background: rgba(255, 215, 0, 0.1); padding: 3px 8px; border-radius: 4px; }
+    
     /* --- SORGU PANELİ --- */
     #panel-screen {
       display: none; width: 100%; max-width: 500px; background: var(--bg-color);
@@ -116,25 +113,20 @@
     <h2>🔒 ROZY VIP PANEL</h2>
     <p>Lütfen size özel verilen VIP anahtarını girin.</p>
     <div class="input-group">
-      <input type="text" id="key-input" placeholder="Örn: ROZY-XXXX-XXXX">
+      <input type="text" id="key-input" placeholder="Örn: ROZY-1234-ABCD">
     </div>
     <button class="login-btn" onclick="checkKey()">Sisteme Bağlan</button>
     <div class="error-msg" id="error-msg">Hatalı veya süresi dolmuş anahtar!</div>
   </div>
 
-  <!-- 2. ADMIN (KEY ÜRETME) EKRANI -->
+  <!-- 2. ADMIN (KEY LİSTESİ) EKRANI -->
   <div id="admin-screen">
-    <h2>👑 Admin Key Üretim Paneli</h2>
+    <h2>👑 Satış Paneli (Admin)</h2>
+    <p style="text-align:center; color:var(--text-muted); font-size:0.8rem; margin-bottom:15px;">Aşağıdaki keyleri kopyalayıp müşterilerinize satabilirsiniz.</p>
     <div class="key-list" id="key-list">
       <!-- Üretilen keyler buraya gelecek -->
     </div>
-    <div class="admin-btns">
-      <button class="admin-btn" onclick="generateKey('1 Günlük')">1 Günlük Key</button>
-      <button class="admin-btn" onclick="generateKey('Haftalık')">Haftalık Key</button>
-      <button class="admin-btn" onclick="generateKey('Aylık')">Aylık Key</button>
-      <button class="admin-btn" onclick="generateKey('Sınırsız')">Sınırsız Key</button>
-    </div>
-    <button class="login-btn" style="margin-top:15px; background:#333; color:#fff;" onclick="logout()">Çıkış Yap</button>
+    <button class="login-btn" style="background:#333; color:#fff;" onclick="logout()">Çıkış Yap</button>
   </div>
 
   <!-- 3. SORGU PANELİ -->
@@ -159,13 +151,14 @@
   </div>
 
   <script>
-    // --- SİSTEM VERİTABANI ---
-    // Tarayıcı hafızasını kullanıyoruz ama sayfa kapanınca uçmaması için LocalStorage'da tutuyoruz.
-    let systemKeys = JSON.parse(localStorage.getItem("rozyKeys")) || {
-      // Örnek varsayılan keyler (İstersen silebilirsin)
-      "ROZY-ZJIO-4HIW": { package: "1 Günlük", expires: Date.now() + (1 * 24 * 60 * 60 * 1000) },
-      "ROZY-Y9TV-4C6A": { package: "Haftalık", expires: Date.now() + (7 * 24 * 60 * 60 * 1000) },
-      "ROZY-ZFZL-WHHK": { package: "1 Günlük", expires: Date.now() + (1 * 24 * 60 * 60 * 1000) }
+    // --- SATILACAK KEYLER (BUNLARI KODDAN DEĞİŞTİREBİLİRSİN) ---
+    // Müşteriler buradaki keylerle giriş yapabilir.
+    // Tarihleri "Yıl-Ay-Gün" formatında ayarlayabilirsin.
+    const systemKeys = {
+      "ROZY-1GUNLUK-VIP": { package: "1 Günlük VIP", expires: "2026-12-02T23:59:59" },
+      "ROZY-HAFTALIK-VIP": { package: "Haftalık VIP", expires: "2026-12-08T23:59:59" },
+      "ROZY-AYLIK-VIP": { package: "Aylık VIP", expires: "2027-01-01T23:59:59" },
+      "ROZY-SINIRSIZ-VIP": { package: "Sınırsız VIP", expires: null } // null ise süresiz
     };
     
     // ADMIN ŞİFRESİ
@@ -187,8 +180,8 @@
     };
 
     function checkValidity(authData) {
-      if (authData.package === "Sınırsız") return true;
-      if (Date.now() > authData.expires) return false;
+      if (authData.package === "Sınırsız VIP") return true;
+      if (authData.expires && Date.now() > new Date(authData.expires).getTime()) return false;
       return true;
     }
 
@@ -199,11 +192,11 @@
 
     // --- MÜŞTERİ GİRİŞ MANTIĞI ---
     function checkKey() {
-      const input = document.getElementById('key-input').value.trim();
+      const input = document.getElementById('key-input').value.trim().toUpperCase(); // Büyük harfe çevir
       const errorMsg = document.getElementById('error-msg');
 
       // Eğer Admin şifresi girilirse
-      if (input === ADMIN_PASSWORD) {
+      if (input === ADMIN_PASSWORD.toUpperCase()) {
         let authData = { key: ADMIN_PASSWORD };
         localStorage.setItem("rozyCurrentAuth", JSON.stringify(authData));
         showAdmin();
@@ -214,10 +207,14 @@
       if (systemKeys[input]) {
         let keyData = systemKeys[input];
         
-        if (keyData.package !== "Sınırsız" && Date.now() > keyData.expires) {
-          errorMsg.innerText = "Bu anahtarın süresi dolmuş!";
-          errorMsg.style.display = "block";
-          return;
+        // Tarih kontrolü
+        if (keyData.expires !== null) {
+          let expDate = new Date(keyData.expires).getTime();
+          if (Date.now() > expDate) {
+            errorMsg.innerText = "Bu anahtarın süresi dolmuş!";
+            errorMsg.style.display = "block";
+            return;
+          }
         }
 
         let authData = { key: input, package: keyData.package, expires: keyData.expires };
@@ -236,7 +233,10 @@
       document.getElementById('admin-screen').style.display = "none";
       document.getElementById('panel-screen').style.display = "block";
       
-      let dateStr = authData.package === "Sınırsız" ? "Sınırsız" : new Date(authData.expires).toLocaleString('tr-TR');
+      let dateStr = "Sınırsız";
+      if(authData.expires) {
+        dateStr = new Date(authData.expires).toLocaleString('tr-TR');
+      }
       document.getElementById('user-status').innerText = `Paket: ${authData.package} | Bitiş: ${dateStr}`;
       
       buildMenu();
@@ -249,30 +249,7 @@
       renderKeys();
     }
 
-    // --- ADMIN KEY ÜRETME MANTIĞI ---
-    function generateKey(packageType) {
-      // Rastgele bir kod üret (Örn: ROZY-A1B2-C3D4)
-      const randomPart = Math.random().toString(36).substring(2, 6).toUpperCase();
-      const randomPart2 = Math.random().toString(36).substring(2, 6).toUpperCase();
-      const newKey = `ROZY-${randomPart}-${randomPart2}`;
-
-      let duration = 0;
-      if (packageType === "1 Günlük") duration = 1 * 24 * 60 * 60 * 1000;
-      else if (packageType === "Haftalık") duration = 7 * 24 * 60 * 60 * 1000;
-      else if (packageType === "Aylık") duration = 30 * 24 * 60 * 60 * 1000;
-
-      let expires = packageType === "Sınırsız" ? null : Date.now() + duration;
-
-      systemKeys[newKey] = { package: packageType, expires: expires };
-      localStorage.setItem("rozyKeys", JSON.stringify(systemKeys));
-      
-      renderKeys();
-      
-      // Panoya kopyala
-      navigator.clipboard.writeText(newKey);
-      alert(`Yeni Key Üretildi ve Panoya Kopyalandı!\n\n${newKey}\nPaket: ${packageType}`);
-    }
-
+    // --- ADMIN KEY LİSTESİ ---
     function renderKeys() {
       const list = document.getElementById('key-list');
       list.innerHTML = '';
