@@ -6,14 +6,15 @@
   <title>Nono'nun Terminal Kütüphanesi</title>
   <style>
     :root {
-      --bg-color: #0d1117; /* GitHub Koyu Tema */
-      --surface: #161b22;
-      --terminal-bg: #000000;
-      --primary: #58a6ff; /* Mavi */
-      --secondary: #238636; /* Yeşil */
+      --bg-color: #0a0f12; /* Daha koyu, neonu öne çıkaran arka plan */
+      --surface: #12181f;
+      --terminal-bg: #05080a;
+      --primary: #00ffcc; /* Neon Turkuaz */
+      --secondary: #bd00ff; /* Neon Mor */
       --text-main: #c9d1d9;
       --text-muted: #8b949e;
-      --border: #30363d;
+      --border: #1e293b;
+      --glow: 0 0 10px rgba(0, 255, 204, 0.4);
     }
     
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Consolas', 'Courier New', monospace; }
@@ -23,11 +24,13 @@
       color: var(--text-main); 
       line-height: 1.6; 
       padding-bottom: 50px;
+      overflow-x: hidden;
     }
     
     /* Üst Bar */
     .header-bar {
-      background: var(--surface);
+      background: rgba(18, 24, 31, 0.95);
+      backdrop-filter: blur(5px);
       border-bottom: 1px solid var(--border);
       padding: 15px 20px;
       display: flex;
@@ -36,9 +39,15 @@
       position: sticky;
       top: 0;
       z-index: 100;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
     }
-    .header-title { color: var(--primary); font-weight: bold; font-size: 1.2rem; }
-    .header-date { color: var(--text-muted); font-size: 0.85rem; }
+    .header-title { 
+      color: var(--primary); 
+      font-weight: bold; 
+      font-size: 1.1rem; 
+      text-shadow: var(--glow);
+    }
+    .header-date { color: var(--text-muted); font-size: 0.8rem; }
 
     /* İçerik Konteyneri */
     .container { max-width: 850px; margin: 0 auto; padding: 20px; }
@@ -50,8 +59,10 @@
       border-radius: 6px;
       padding: 20px;
       margin-bottom: 30px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+      border-left: 3px solid var(--primary);
     }
-    .ai-box h3 { color: var(--primary); margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+    .ai-box h3 { color: var(--primary); margin-bottom: 5px; display: flex; align-items: center; gap: 8px; text-shadow: 0 0 5px rgba(0,255,204,0.3); }
     .ai-box p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px; }
     .terminal-chat {
       background: var(--terminal-bg);
@@ -79,7 +90,7 @@
       outline: none;
       font-family: inherit;
     }
-    .input-row input:focus { border-color: var(--primary); }
+    .input-row input:focus { border-color: var(--primary); box-shadow: inset 0 0 5px rgba(0,255,204,0.2); }
     .input-row button {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -87,16 +98,20 @@
       padding: 0 15px;
       border-radius: 4px;
       cursor: pointer;
+      transition: 0.3s;
     }
-    .input-row button:hover { border-color: var(--primary); color: var(--primary); }
+    .input-row button:hover { border-color: var(--primary); color: var(--primary); box-shadow: 0 0 10px rgba(0,255,204,0.3); }
 
     /* Kategori Başlıkları */
     .category-title {
       color: #fff;
-      font-size: 1.4rem;
-      margin: 30px 0 15px 0;
+      font-size: 1.3rem;
+      margin: 35px 0 15px 0;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     /* Kod Blokları */
@@ -106,13 +121,16 @@
       border-radius: 6px;
       margin-bottom: 20px;
       overflow: hidden;
+      transition: 0.3s;
     }
+    .code-block:hover { border-color: #2d3748; box-shadow: 0 0 15px rgba(0,0,0,0.4); }
     .code-header {
       padding: 10px 15px;
       border-bottom: 1px solid var(--border);
       color: #fff;
       font-weight: bold;
       font-size: 0.95rem;
+      background: rgba(255,255,255,0.02);
     }
     .code-content {
       background: var(--terminal-bg);
@@ -120,10 +138,13 @@
       overflow-x: auto;
       color: #e6edf3;
       font-size: 0.9rem;
+      border-left: 3px solid transparent;
     }
+    .code-block:hover .code-content { border-left-color: var(--primary); }
+    
     .code-content pre { margin: 0; white-space: pre-wrap; }
-    .comment { color: #8b949e; }
-    .command { color: #79c0ff; }
+    .comment { color: #6e7681; font-style: italic; }
+    .command { color: var(--primary); font-weight: bold; }
 
     /* Hakkımda */
     .about-box {
@@ -133,12 +154,103 @@
       padding: 20px;
       margin-top: 40px;
       text-align: center;
+      border-bottom: 3px solid var(--secondary);
     }
     .about-box h3 { color: #fff; margin-bottom: 10px; }
     .about-box p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px; }
-    .about-box a { color: var(--primary); text-decoration: none; }
+    .about-box a { color: var(--primary); text-decoration: none; text-shadow: 0 0 5px rgba(0,255,204,0.3); }
     
     footer { text-align: center; margin-top: 30px; color: var(--text-muted); font-size: 0.8rem; }
+
+    /* --- HAMBURGER MENÜ VE YAN PANEL (SIDEBAR) --- */
+    .menu-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 55px;
+      height: 55px;
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      z-index: 1000;
+      box-shadow: 0 0 15px rgba(0, 255, 204, 0.3);
+      transition: 0.3s;
+    }
+    .menu-btn:hover { box-shadow: 0 0 25px rgba(0, 255, 204, 0.6); transform: scale(1.05); }
+    .menu-btn div {
+      width: 25px;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 2px;
+      transition: 0.3s;
+    }
+
+    /* Sidebar (Yan Menü) */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      right: -300px;
+      width: 280px;
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--primary);
+      z-index: 1001;
+      transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      padding: 30px 20px;
+      box-shadow: -5px 0 25px rgba(0,0,0,0.8);
+    }
+    .sidebar.open { right: 0; }
+    
+    .sidebar-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      color: var(--primary);
+      font-size: 1.5rem;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    
+    .sidebar h3 { color: var(--primary); margin-bottom: 20px; font-size: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .sidebar ul { list-style: none; }
+    .sidebar ul li { margin-bottom: 15px; }
+    .sidebar ul li a {
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 1rem;
+      display: block;
+      padding: 8px 10px;
+      border-radius: 4px;
+      transition: 0.3s;
+    }
+    .sidebar ul li a:hover {
+      background: rgba(0, 255, 204, 0.1);
+      color: var(--primary);
+      padding-left: 15px;
+      border-left: 3px solid var(--primary);
+    }
+
+    /* Sidebar Karartma (Overlay) */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(2px);
+      z-index: 1000;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .overlay.active { display: block; opacity: 1; }
   </style>
 </head>
 <body>
@@ -148,10 +260,35 @@
     <div class="header-date" id="tarih-saat">Yükleniyor...</div>
   </div>
 
+  <!-- Sağ Alt Köşedeki Hamburger Butonu -->
+  <div class="menu-btn" onclick="toggleMenu()">
+    <div></div>
+    <div></div>
+    <div></div>
+  </div>
+
+  <!-- Karartma Efekti -->
+  <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+  <!-- Yan Menü (Sidebar) -->
+  <div class="sidebar" id="sidebar">
+    <span class="sidebar-close" onclick="toggleMenu()">✖</span>
+    <h3>// Hızlı Erişim</h3>
+    <ul>
+      <li><a href="#nova-ai" onclick="toggleMenu()">🤖 Nova AI Asistanı</a></li>
+      <li><a href="#kurulum" onclick="toggleMenu()">📥 Termux Kurulumu</a></li>
+      <li><a href="#linux" onclick="toggleMenu()">🐧 Temel Linux</a></li>
+      <li><a href="#python" onclick="toggleMenu()">🐍 Python Rehberi</a></li>
+      <li><a href="#diller" onclick="toggleMenu()">💻 Programlama Dilleri</a></li>
+      <li><a href="#tuneller" onclick="toggleMenu()">☁️ Tüneller ve Yayınlama</a></li>
+      <li><a href="#hakkinda" onclick="toggleMenu()">👤 Hakkımda</a></li>
+    </ul>
+  </div>
+
   <div class="container">
     
     <!-- AI Asistanı -->
-    <div class="ai-box">
+    <div class="ai-box" id="nova-ai">
       <h3>🤖 Nova AI Asistanı</h3>
       <p>Termux, kodlama veya siber güvenlik hakkında merak ettiklerini sor!</p>
       <div class="terminal-chat" id="chat-box">
@@ -164,7 +301,7 @@
     </div>
 
     <!-- Kategori: Kurulum -->
-    <h2 class="category-title">📥 Termux Kurulumu</h2>
+    <h2 class="category-title" id="kurulum">📥 Termux Kurulumu</h2>
     
     <div class="code-block">
       <div class="code-header">⚙️ İlk Kurulum</div>
@@ -176,7 +313,7 @@
     </div>
 
     <!-- Kategori: Linux -->
-    <h2 class="category-title">🐧 Temel Linux Komutları</h2>
+    <h2 class="category-title" id="linux">🐧 Temel Linux Komutları</h2>
     
     <div class="code-block">
       <div class="code-header">📂 Dosya İşlemleri</div>
@@ -189,7 +326,7 @@
     </div>
 
     <!-- Kategori: Python -->
-    <h2 class="category-title">🐍 Python Rehberi</h2>
+    <h2 class="category-title" id="python">🐍 Python Rehberi</h2>
     
     <div class="code-block">
       <div class="code-header">🐍 Kurulum ve Çalıştırma</div>
@@ -201,7 +338,7 @@
     </div>
 
     <!-- Kategori: Programlama Dilleri -->
-    <h2 class="category-title">💻 Programlama Dilleri</h2>
+    <h2 class="category-title" id="diller">💻 Programlama Dilleri</h2>
     
     <div class="code-block">
       <div class="code-header">🟢 Node.js (LTS)</div>
@@ -221,7 +358,7 @@
     </div>
 
     <!-- Kategori: Tüneller -->
-    <h2 class="category-title">☁️ Tüneller ve Yayınlama</h2>
+    <h2 class="category-title" id="tuneller">☁️ Tüneller ve Yayınlama</h2>
     
     <div class="code-block">
       <div class="code-header">☁️ Cloudflared</div>
@@ -232,18 +369,8 @@
       </div>
     </div>
 
-    <!-- Kategori: Web Geliştirme -->
-    <h2 class="category-title">🌍 Web Geliştirme</h2>
-    
-    <div class="code-block">
-      <div class="code-header">🚀 Yerel Sunucu Başlatma</div>
-      <div class="code-content">
-<pre><span class="command">python -m http.server 8080</span></pre>
-      </div>
-    </div>
-
     <!-- Hakkımda -->
-    <div class="about-box">
+    <div class="about-box" id="hakkinda">
       <h3>👤 Hakkımda</h3>
       <p><strong>Nono</strong><br>Mobil cihazlar üzerinden yazılım geliştirmeyi, siber güvenlik araçlarını ve Termux'u keşfetmeyi seviyorum.</p>
       <p>Bana ulaşmak için: repovahaga@gmail.com</p>
@@ -251,7 +378,7 @@
     
     <footer>
       <p>&copy; 2026 CyberAcademy. Tüm hakları saklıdır.</p>
-    </div>
+    </footer>
 
   </div>
 
@@ -265,6 +392,22 @@
     }
     setInterval(zamanGuncelle, 1000);
     zamanGuncelle();
+
+    // --- YAN MENÜ (SIDEBAR) MANTIĞI ---
+    function toggleMenu() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('overlay');
+      sidebar.classList.toggle('open');
+      
+      if (overlay.style.display === 'block') {
+        overlay.style.display = 'none';
+        overlay.classList.remove('active');
+      } else {
+        overlay.style.display = 'block';
+        // Küçük bir gecikmeyle opacity'yi 1 yaparak geçiş efekti veriyoruz
+        setTimeout(() => overlay.classList.add('active'), 10);
+      }
+    }
 
     // --- NOVA AI SOHBET MANTIĞI ---
     const chatBox = document.getElementById('chat-box');
