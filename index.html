@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nono'nun Terminal Kütüphanesi</title>
+  <title>Siber Sorgu Paneli</title>
   <style>
     :root {
-      --bg-color: #0a0f12;
-      --surface: rgba(18, 24, 31, 0.85);
-      --terminal-bg: #05080a;
+      --bg-color: #05080a;
+      --surface: #0d1117;
       --primary: #00ffcc;
       --secondary: #bd00ff;
       --text-main: #c9d1d9;
       --text-muted: #8b949e;
-      --border: #1e293b;
+      --border: #30363d;
+      --danger: #ff3366;
     }
     
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Consolas', 'Courier New', monospace; }
@@ -22,417 +22,364 @@
       background-color: var(--bg-color); 
       color: var(--text-main); 
       line-height: 1.6; 
-      padding-bottom: 50px;
-      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background-image: 
+        linear-gradient(rgba(5, 8, 10, 0.9), rgba(5, 8, 10, 0.9)),
+        repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 204, 0.03) 2px, rgba(0, 255, 204, 0.03) 4px);
     }
 
-    #matrix-canvas {
-      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-      z-index: -1; opacity: 0.15;
+    .panel-container {
+      width: 100%;
+      max-width: 700px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 0 30px rgba(0, 255, 204, 0.1);
+      overflow: hidden;
     }
-    
-    .header-bar {
-      background: var(--surface); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
-      padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;
-      position: sticky; top: 0; z-index: 100;
-    }
-    .header-left { display: flex; flex-direction: column; }
-    .header-title { color: var(--primary); font-weight: bold; font-size: 1.1rem; text-shadow: 0 0 10px var(--primary); }
-    .header-date { color: var(--text-muted); font-size: 0.75rem; }
 
-    .top-menu-btn {
-      background: var(--terminal-bg); border: 1px solid var(--border); border-radius: 6px;
-      width: 40px; height: 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; cursor: pointer;
+    /* Üst Başlık */
+    .panel-header {
+      background: #010409;
+      padding: 20px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
     }
-    .top-menu-btn div { width: 20px; height: 2px; background: var(--primary); }
+    .panel-header h1 {
+      color: var(--primary);
+      font-size: 1.5rem;
+      text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+    }
+    .panel-header p {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-top: 5px;
+    }
 
-    .container { max-width: 850px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
-
-    .sys-info {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-      padding: 15px; margin-bottom: 30px; font-size: 0.85rem; backdrop-filter: blur(5px);
-      border-left: 3px solid var(--secondary);
+    /* Sekmeler */
+    .tabs {
+      display: flex;
+      background: #161b22;
+      border-bottom: 1px solid var(--border);
     }
-    .sys-info span { color: var(--primary); }
-
-    /* AĞ DİNLEYİCİ SİMÜLASYONU */
-    .sniffer-box {
-      background: var(--surface); border: 1px solid var(--primary); border-radius: 8px;
-      margin-bottom: 30px; overflow: hidden; backdrop-filter: blur(5px);
-      box-shadow: 0 0 20px rgba(0, 255, 204, 0.1);
-    }
-    .sniffer-header {
-      background: var(--terminal-bg); padding: 12px 15px; border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .sniffer-header h3 { color: var(--primary); font-size: 1rem; }
-    .sniffer-btn {
-      background: transparent; border: 1px solid var(--primary); color: var(--primary);
-      padding: 6px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; font-family: inherit;
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 15px 10px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-weight: bold;
+      border-bottom: 2px solid transparent;
       transition: 0.3s;
     }
-    .sniffer-btn:hover { background: var(--primary); color: #000; box-shadow: 0 0 10px var(--primary); }
-    .sniffer-screen {
-      background: #000; padding: 15px; height: 180px; overflow-y: auto;
-      font-size: 0.85rem; line-height: 1.5; color: var(--text-muted);
+    .tab:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.02);
     }
-    .sniffer-line { margin-bottom: 4px; }
-    .sniffer-line span.ip { color: var(--secondary); font-weight: bold; }
-    .sniffer-line span.data { color: var(--primary); }
-
-    /* Siber Güvenlik Rehberi */
-    .roadmap-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-      padding: 20px; margin-bottom: 30px; backdrop-filter: blur(5px);
-      border-left: 4px solid var(--secondary);
-    }
-    .roadmap-box h3 { color: var(--secondary); margin-bottom: 15px; font-size: 1.2rem; }
-    .roadmap-step {
-      background: var(--terminal-bg); padding: 15px; border-radius: 6px; margin-bottom: 15px;
-      border: 1px solid var(--border); position: relative;
-    }
-    .roadmap-step h4 { color: var(--primary); margin-bottom: 5px; }
-    .roadmap-step p { color: var(--text-muted); font-size: 0.9rem; }
-
-    /* Kategori Başlıkları ve Komutlar */
-    .category-title { color: #fff; font-size: 1.3rem; margin: 35px 0 15px 0; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
-    .code-block { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 20px; overflow: hidden; backdrop-filter: blur(5px); }
-    .code-header { padding: 12px 15px; border-bottom: 1px solid var(--border); color: #fff; font-weight: bold; background: rgba(255,255,255,0.02); }
-    .code-content { background: var(--terminal-bg); padding: 15px; color: var(--text-main); overflow-x: auto; }
-    .comment { color: var(--text-muted); font-style: italic; }
-    .command { color: var(--primary); font-weight: bold; }
-
-    /* Nova AI */
-    .ai-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-      padding: 20px; margin-bottom: 30px; border-left: 4px solid var(--primary); backdrop-filter: blur(5px);
-    }
-    .ai-box h3 { color: var(--primary); margin-bottom: 5px; font-size: 1.2rem; }
-    .terminal-chat {
-      background: var(--terminal-bg); border: 1px solid var(--border); border-radius: 6px;
-      padding: 15px; height: 150px; overflow-y: auto; font-size: 0.9rem; margin-bottom: 10px;
-    }
-    .chat-line { margin-bottom: 8px; }
-    .chat-line.user::before { content: "nono@termux:~$ "; color: var(--secondary); }
-
-    .input-row { display: flex; gap: 10px; }
-    .input-row input {
-      flex: 1; background: var(--terminal-bg); border: 1px solid var(--border);
-      color: var(--primary); padding: 12px; border-radius: 6px; outline: none; font-family: inherit;
-    }
-    .input-row button {
-      background: var(--surface); border: 1px solid var(--primary); color: var(--primary);
-      padding: 0 20px; border-radius: 6px; cursor: pointer; font-weight: bold; font-family: inherit;
+    .tab.active {
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary);
+      background: rgba(0, 255, 204, 0.05);
     }
 
-    /* Sidebar ve Overlay */
-    .sidebar { position: fixed; top: 0; right: -300px; width: 280px; height: 100vh; background: var(--surface); border-left: 1px solid var(--border); z-index: 1001; transition: 0.4s; padding: 30px 20px; backdrop-filter: blur(10px); }
-    .sidebar.open { right: 0; }
-    .sidebar-close { position: absolute; top: 20px; right: 20px; color: var(--primary); cursor: pointer; font-size: 1.5rem; }
-    .sidebar ul { list-style: none; margin-top: 20px; }
-    .sidebar ul li a { color: var(--text-main); text-decoration: none; display: block; padding: 10px; border-radius: 6px; transition: 0.2s; }
-    .sidebar ul li a:hover { background: var(--terminal-bg); color: var(--primary); padding-left: 15px; border-left: 3px solid var(--primary); }
-    
-    .overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.6); z-index: 1000; display: none; opacity: 0; transition: 0.3s; }
-    .overlay.active { display: block; opacity: 1; }
-    
-    footer { text-align: center; margin-top: 40px; color: var(--text-muted); font-size: 0.8rem; padding-top: 20px; border-top: 1px solid var(--border); }
+    /* İçerik Alanı */
+    .panel-content {
+      padding: 25px;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Arama Kutuları */
+    .search-area {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .search-area input {
+      flex: 1;
+      background: #010409;
+      border: 1px solid var(--border);
+      color: var(--primary);
+      padding: 15px;
+      border-radius: 6px;
+      outline: none;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    .search-area input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 10px rgba(0, 255, 204, 0.2);
+    }
+    .search-area button {
+      background: var(--primary);
+      color: #000;
+      border: none;
+      padding: 0 25px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+    .search-area button:hover {
+      background: #00ccaa;
+      box-shadow: 0 0 15px rgba(0, 255, 204, 0.5);
+    }
+
+    /* Sonuç Ekranı */
+    .result-box {
+      background: #010409;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 15px;
+      min-height: 150px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      overflow-y: auto;
+      max-height: 300px;
+    }
+    .result-box .placeholder {
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 50px;
+    }
+    .result-item {
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .result-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .result-label { color: var(--secondary); font-weight: bold; }
+    .result-value { color: var(--primary); }
+    .success-badge { color: var(--primary); font-weight: bold; }
+    .danger-badge { color: var(--danger); font-weight: bold; }
+
+    /* Yükleniyor Animasyonu */
+    .loader {
+      display: none;
+      text-align: center;
+      color: var(--primary);
+      margin-top: 20px;
+      font-weight: bold;
+    }
+    .loader::after {
+      content: '...';
+      animation: dots 1.5s steps(4, end) infinite;
+    }
+    @keyframes dots {
+      0%, 20% { content: ''; }
+      40% { content: '.'; }
+      60% { content: '..'; }
+      80%, 100% { content: '...'; }
+    }
+
   </style>
 </head>
 <body>
 
-  <canvas id="matrix-canvas"></canvas>
-
-  <div class="header-bar">
-    <div class="header-left">
-      <div class="header-title">💻 Termux Kütüphanesi</div>
-      <div class="header-date" id="tarih-saat">Yükleniyor...</div>
-    </div>
-    <div class="top-menu-btn" onclick="toggleMenu()">
-      <div></div><div></div><div></div>
-    </div>
-  </div>
-
-  <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
-  <div class="sidebar" id="sidebar">
-    <span class="sidebar-close" onclick="toggleMenu()">✖</span>
-    <h3>// Hızlı Erişim</h3>
-    <ul>
-      <li><a href="#sniffer" onclick="toggleMenu()">📡 Ağ Dinleyici</a></li>
-      <li><a href="#rehber" onclick="toggleMenu()">🛡️ Siber Güvenlik Rehberi</a></li>
-      <li><a href="#kurulum" onclick="toggleMenu()">📥 Termux Kurulumu</a></li>
-      <li><a href="#linux" onclick="toggleMenu()">🐧 Temel Linux</a></li>
-      <li><a href="#python" onclick="toggleMenu()">🐍 Python</a></li>
-      <li><a href="#diller" onclick="toggleMenu()">💻 Diller & Tüneller</a></li>
-    </ul>
-  </div>
-
-  <div class="container">
-    
-    <div class="sys-info">
-      <strong>[SİSTEM TARAMASI]</strong><br>
-      Tarayıcı: <span id="sys-browser">Tespit ediliyor...</span> | 
-      Platform: <span id="sys-platform">Tespit ediliyor...</span> | 
-      Dil: <span id="sys-lang">Tespit ediliyor...</span>
+  <div class="panel-container">
+    <div class="panel-header">
+      <h1>⌘ SİBER SORGU PANELİ</h1>
+      <p>Açık Kaynak İstihbarat (OSINT) ve Analiz Aracı</p>
     </div>
 
-    <!-- AĞ DİNLEYİCİ -->
-    <div class="sniffer-box" id="sniffer">
-      <div class="sniffer-header">
-        <h3>📡 Canlı Ağ Dinleyici (Simülasyon)</h3>
-        <button class="sniffer-btn" id="sniff-btn" onclick="toggleSniff()">Dinlemeyi Başlat</button>
-      </div>
-      <div class="sniffer-screen" id="sniffer-screen">
-        <div class="sniffer-line" style="color: var(--text-muted);">Sistem hazır. Dinleme başlatılmadı...</div>
-      </div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('ip-tab', this)">🌐 IP Sorgu</div>
+      <div class="tab" onclick="switchTab('user-tab', this)">👤 Kullanıcı Adı</div>
+      <div class="tab" onclick="switchTab('hash-tab', this)">🔐 Hash Analizi</div>
     </div>
 
-    <!-- SİBER GÜVENLİK REHBERİ -->
-    <div class="roadmap-box" id="rehber">
-      <h3>🛡️ Siber Güvenlik Nasıl Olunur?</h3>
-      <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:15px;">Siber güvenlik uzmanı olmak için izlemen gereken temel yol haritası:</p>
+    <div class="panel-content">
       
-      <div class="roadmap-step">
-        <h4>1. Temelleri Öğren (Ağ ve İşletim Sistemleri)</h4>
-        <p>Bilgisayarların nasıl haberleştiğini (TCP/IP, DNS, HTTP) ve Linux işletim sistemini (Terminal komutları, dosya sistemi) çok iyi öğrenmelisin.</p>
-      </div>
-      
-      <div class="roadmap-step">
-        <h4>2. Bir Programlama Dili Seç</h4>
-        <p>Python otomasyon ve araç yazmak için harikadır. Web açıklarını anlamak içinse HTML, JavaScript ve SQL öğrenmelisin.</p>
-      </div>
-
-      <div class="roadmap-step">
-        <h4>3. Etik Hackleme ve Zafiyetleri Öğren</h4>
-        <p>Ağ tarama (Nmap), zafiyet sömürme (Metasploit) ve web güvenliği (OWASP Top 10) konularına odaklan. Siber güvenlikte en önemli kural "İzinli sistemlerde çalışmak"tır.</p>
+      <!-- 1. IP SORGULAMA -->
+      <div id="ip-tab" class="tab-content active">
+        <div class="search-area">
+          <input type="text" id="ip-input" placeholder="IP Adresi girin (örn: 8.8.8.8)">
+          <button onclick="queryIP()">Sorgula</button>
+        </div>
+        <div class="loader" id="ip-loader">Veri tabanı taranıyor</div>
+        <div class="result-box" id="ip-result">
+          <div class="placeholder">Sorgulamak için bir IP adresi girin.</div>
+        </div>
       </div>
 
-      <div class="roadmap-step">
-        <h4>4. Pratik Yap ve CTF Çöz</h4>
-        <p>TryHackMe, HackTheBox gibi platformlarda yasal ve güvenli laboratuvarlarda pratik yap. Kendini geliştirmenin en iyi yolu sürekli denemektir.</p>
+      <!-- 2. KULLANICI ADI SORGULAMA -->
+      <div id="user-tab" class="tab-content">
+        <div class="search-area">
+          <input type="text" id="user-input" placeholder="Kullanıcı adı girin (örn: nono)">
+          <button onclick="queryUser()">Ara</button>
+        </div>
+        <div class="loader" id="user-loader">Platformlar taranıyor</div>
+        <div class="result-box" id="user-result">
+          <div class="placeholder">Bir kullanıcı adı girerek platformları tarayın.</div>
+        </div>
       </div>
-    </div>
 
-    <!-- Nova AI Asistanı -->
-    <div class="ai-box">
-      <h3>🤖 Nova AI Asistanı</h3>
-      <div class="terminal-chat" id="chat-box">
-        <div class="chat-line ai">Merhaba! Ben Nova. Sana siber güvenlik veya komutlar hakkında nasıl yardımcı olabilirim?</div>
+      <!-- 3. HASH ANALİZİ -->
+      <div id="hash-tab" class="tab-content">
+        <div class="search-area">
+          <input type="text" id="hash-input" placeholder="Hash değeri girin (örn: 5d41402abc4b2a76b9719d911017c592)">
+          <button onclick="queryHash()">Analiz Et</button>
+        </div>
+        <div class="loader" id="hash-loader">Kriptografik analiz yapılıyor</div>
+        <div class="result-box" id="hash-result">
+          <div class="placeholder">Analiz etmek için bir Hash değeri yapıştırın.</div>
+        </div>
       </div>
-      <div class="input-row">
-        <input type="text" id="chat-input" placeholder="Komut yaz (örn: python kur)">
-        <button onclick="sendMessage()">Gönder</button>
-      </div>
-    </div>
 
-    <!-- KOMUT KÜTÜPHANESİ -->
-    <h2 class="category-title" id="kurulum">📥 Termux Kurulumu</h2>
-    <div class="code-block">
-      <div class="code-header">⚙️ İlk Kurulum</div>
-      <div class="code-content">
-<pre><span class="comment"># Depolama izni ve paket güncellemesi</span>
-<span class="command">termux-setup-storage</span>
-<span class="command">pkg update -y && pkg upgrade -y</span></pre>
-      </div>
     </div>
-
-    <h2 class="category-title" id="linux">🐧 Temel Linux Komutları</h2>
-    <div class="code-block">
-      <div class="code-header">📂 Dosya İşlemleri</div>
-      <div class="code-content">
-<pre><span class="command">ls -la</span>        <span class="comment"># Gizli dosyaları dahil listeler</span>
-<span class="command">cd /klasor</span>    <span class="comment"># Belirtilen dizine geçer</span>
-<span class="command">mkdir yeni</span>    <span class="comment"># Yeni klasör oluşturur</span>
-<span class="command">rm -rf klasor</span> <span class="comment"># Klasörü ve içindekileri siler</span>
-<span class="command">touch dosya.txt</span> <span class="comment"># Boş dosya oluşturur</span></pre>
-      </div>
-    </div>
-    <div class="code-block">
-      <div class="code-header">👑 Yetkilendirme ve Süreçler</div>
-      <div class="code-content">
-<pre><span class="command">chmod +x script.sh</span> <span class="comment"># Dosyayı çalıştırılabilir yapar</span>
-<span class="command">ps aux</span>            <span class="comment"># Çalışan tüm işlemleri gösterir</span>
-<span class="command">kill -9 PID</span>       <span class="comment"># Belirtilen işlemi zorla kapatır</span>
-<span class="command">top</span>               <span class="comment"># Canlı sistem kaynak kullanımını gösterir</span></pre>
-      </div>
-    </div>
-
-    <h2 class="category-title" id="python">🐍 Python Rehberi</h2>
-    <div class="code-block">
-      <div class="code-header">🐍 Kurulum ve Çalıştırma</div>
-      <div class="code-content">
-<pre><span class="command">pkg install python -y</span>  <span class="comment"># Python'u kurar</span>
-<span class="command">nano test.py</span>           <span class="comment"># Kod yazmak için editör açar</span>
-<span class="command">python test.py</span>         <span class="comment"># Kodu çalıştırır</span>
-<span class="command">pip install requests</span>   <span class="comment"># Web istekleri için kütüphane kurar</span></pre>
-      </div>
-    </div>
-
-    <h2 class="category-title" id="diller">💻 Diller & Tüneller</h2>
-    <div class="code-block">
-      <div class="code-header">🟢 Node.js & ⚙️ C/C++</div>
-      <div class="code-content">
-<pre><span class="comment"># JavaScript Çalışma Ortamı</span>
-<span class="command">pkg install nodejs-lts -y</span>
-<span class="comment"># C/C++ Derleyicisi</span>
-<span class="command">pkg install clang -y</span>
-<span class="command">clang kod.c -o program</span></pre>
-      </div>
-    </div>
-    <div class="code-block">
-      <div class="code-header">🌐 Ağ Araçları & Tüneller</div>
-      <div class="code-content">
-<pre><span class="comment"># Ağ tarama aracı</span>
-<span class="command">pkg install nmap -y</span>
-<span class="comment"># Localhost'u internete açar</span>
-<span class="command">pkg install cloudflared -y</span>
-<span class="command">cloudflared tunnel --url http://localhost:8080</span></pre>
-      </div>
-    </div>
-
-    <footer>
-      <p>&copy; 2026 CyberAcademy. Tüm hakları saklıdır.</p>
-    </footer>
   </div>
 
   <script>
-    // --- MATRIX YAĞMURU ---
-    const canvas = document.getElementById('matrix-canvas');
-    const ctx = canvas.getContext('2d');
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%\"'#&_(),.;:?!\\|{}<>[]^~";
-    const fontSize = 16;
-    const columns = canvas.width / fontSize;
-    const drops = [];
-    for (let x = 0; x < columns; x++) drops[x] = 1;
+    // --- SEKME DEĞİŞTİRME MANTIĞI ---
+    function switchTab(tabId, element) {
+      // Tüm sekmeleri ve içerikleri gizle
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+      
+      // Tıklananı aktif et
+      document.getElementById(tabId).classList.add('active');
+      element.classList.add('active');
+    }
 
-    function drawMatrix() {
-      ctx.fillStyle = "rgba(10, 15, 18, 0.05)";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#00ffcc";
-      ctx.font = fontSize + "px monospace";
-      for (let i = 0; i < drops.length; i++) {
-        const text = letters.charAt(Math.floor(Math.random() * letters.length));
-        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
-        drops[i]++;
+    // --- YARDIMCI FONKSİYON: Rastgele Sayı ---
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // --- 1. IP SORGULAMA MANTIĞI ---
+    function queryIP() {
+      const input = document.getElementById('ip-input').value.trim();
+      const result = document.getElementById('ip-result');
+      const loader = document.getElementById('ip-loader');
+
+      if (!input) {
+        result.innerHTML = `<div class="danger-badge">Lütfen bir IP adresi girin!</div>`;
+        return;
       }
-    }
-    setInterval(drawMatrix, 33);
 
-    // --- CANLI TARİH VE SAAT ---
-    function zamanGuncelle() {
-      const simdi = new Date();
-      const secenekler = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
-      document.getElementById('tarih-saat').innerText = simdi.toLocaleDateString('tr-TR', secenekler);
-    }
-    setInterval(zamanGuncelle, 1000);
-    zamanGuncelle();
+      loader.style.display = 'block';
+      result.innerHTML = '';
 
-    // --- SİSTEM BİLGİLERİ ---
-    const userAgent = navigator.userAgent;
-    let browser = "Bilinmiyor";
-    if (userAgent.indexOf("Firefox") > -1) browser = "Firefox";
-    else if (userAgent.indexOf("Chrome") > -1) browser = "Chrome";
-    else if (userAgent.indexOf("Safari") > -1) browser = "Safari";
-    document.getElementById('sys-browser').innerText = browser;
-    document.getElementById('sys-platform').innerText = navigator.platform;
-    document.getElementById('sys-lang').innerText = navigator.language;
+      setTimeout(() => {
+        loader.style.display = 'none';
+        const isp = ["Türk Telekom", "Superonline", "Vodafone Net", "Google LLC", "Cloudflare Inc."][randomInt(0, 4)];
+        const country = ["Türkiye", "Almanya", "ABD", "Hollanda", "İngiltere"][randomInt(0, 4)];
+        const city = ["İstanbul", "Ankara", "Frankfurt", "New York", "Amsterdam"][randomInt(0, 4)];
 
-    // --- AĞ DİNLEYİCİ MANTIĞI ---
-    let isSniffing = false;
-    let sniffInterval;
-
-    function generateRandomIP() {
-      return `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
+        result.innerHTML = `
+          <div class="result-item"><span class="result-label">IP Adresi:</span> <span class="result-value">${input}</span></div>
+          <div class="result-item"><span class="result-label">Sağlayıcı (ISP):</span> <span class="result-value">${isp}</span></div>
+          <div class="result-item"><span class="result-label">Ülke / Şehir:</span> <span class="result-value">${country} / ${city}</span></div>
+          <div class="result-item"><span class="result-label">Açık Portlar:</span> <span class="success-badge">80, 443</span></div>
+          <div class="result-item"><span class="result-label">Tehdit Durumu:</span> <span class="success-badge">Temiz (0 Zafiyet)</span></div>
+          <div style="margin-top:10px; font-size:0.75rem; color:#555;">* Bu bir OSINT simülasyonudur.</div>
+        `;
+      }, 1500); // 1.5 saniye bekle
     }
 
-    function generateSniffLine() {
-      const ip = generateRandomIP();
-      const ports = [80, 443, 22, 8080, 53];
-      const port = ports[Math.floor(Math.random() * ports.length)];
-      const data = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-      
-      const lines = [
-        `[TCP] <span class="ip">${ip}:${port}</span> -> <span class="ip">127.0.0.1</span> | Veri: <span class="data">${data}</span>`,
-        `[UDP] <span class="ip">${ip}:53</span> -> DNS Sorgusu: <span class="data">cyberacademy.com</span>`,
-        `[TCP] <span class="ip">127.0.0.1</span> -> <span class="ip">${ip}:443</span> | Handshake: <span class="data">Başarılı</span>`,
-        `[ICMP] <span class="ip">${ip}</span> -> Ping isteği | Boyut: <span class="data">64 byte</span>`
-      ];
-      
-      return lines[Math.floor(Math.random() * lines.length)];
-    }
+    // --- 2. KULLANICI ADI MANTIĞI ---
+    function queryUser() {
+      const input = document.getElementById('user-input').value.trim();
+      const result = document.getElementById('user-result');
+      const loader = document.getElementById('user-loader');
 
-    function toggleSniff() {
-      const btn = document.getElementById('sniff-btn');
-      const screen = document.getElementById('sniffer-screen');
-      isSniffing = !isSniffing;
+      if (!input) {
+        result.innerHTML = `<div class="danger-badge">Lütfen bir kullanıcı adı girin!</div>`;
+        return;
+      }
 
-      if (isSniffing) {
-        btn.innerText = "Dinlemeyi Durdur";
-        btn.style.borderColor = "#ff3366";
-        btn.style.color = "#ff3366";
-        btn.style.boxShadow = "0 0 10px #ff3366";
-        screen.innerHTML = `<div class="sniffer-line" style="color: var(--primary);">[!] Ağ dinleniyor... Paketler yakalanıyor...</div>`;
+      loader.style.display = 'block';
+      result.innerHTML = '';
+
+      setTimeout(() => {
+        loader.style.display = 'none';
         
-        sniffInterval = setInterval(() => {
-          const line = document.createElement('div');
-          line.className = 'sniffer-line';
-          line.innerHTML = generateSniffLine();
-          screen.appendChild(line);
-          screen.scrollTop = screen.scrollHeight;
-          
-          if(screen.children.length > 50) screen.removeChild(screen.children[1]);
-        }, 400);
-      } else {
-        btn.innerText = "Dinlemeyi Başlat";
-        btn.style.borderColor = "var(--primary)";
-        btn.style.color = "var(--primary)";
-        btn.style.boxShadow = "none";
-        clearInterval(sniffInterval);
-        screen.innerHTML += `<div class="sniffer-line" style="color: #ff3366;">[!] Dinleme durduruldu.</div>`;
-        screen.scrollTop = screen.scrollHeight;
+        // Rastgele hangi platformlarda bulunduğunu simüle et
+        const platforms = ["GitHub", "Instagram", "Twitter (X)", "Reddit", "Pinterest", "TikTok"];
+        let html = '';
+        
+        platforms.forEach(p => {
+          const found = Math.random() > 0.3; // %70 bulunma ihtimali
+          if (found) {
+            html += `<div class="result-item"><span class="result-label">[+]</span> <span class="result-value">https://${p.toLowerCase().replace(' ', '')}.com/${input}</span></div>`;
+          } else {
+            html += `<div class="result-item"><span class="danger-badge">[-]</span> <span style="color:#555;">${p} üzerinde bulunamadı.</span></div>`;
+          }
+        });
+
+        result.innerHTML = `
+          <div style="margin-bottom:15px; color:var(--text-muted);">"${input}" için arama sonuçları:</div>
+          ${html}
+          <div style="margin-top:10px; font-size:0.75rem; color:#555;">* Bu bir OSINT simülasyonudur.</div>
+        `;
+      }, 1500);
+    }
+
+    // --- 3. HASH ANALİZİ MANTIĞI ---
+    function queryHash() {
+      const input = document.getElementById('hash-input').value.trim();
+      const result = document.getElementById('hash-result');
+      const loader = document.getElementById('hash-loader');
+
+      if (!input) {
+        result.innerHTML = `<div class="danger-badge">Lütfen bir Hash değeri girin!</div>`;
+        return;
       }
-    }
 
-    // --- MENÜ MANTIĞI ---
-    function toggleMenu() {
-      const sidebar = document.getElementById('sidebar');
-      const overlay = document.getElementById('overlay');
-      sidebar.classList.toggle('open');
-      overlay.style.display = sidebar.classList.contains('open') ? 'block' : 'none';
-      setTimeout(() => overlay.classList.toggle('active', sidebar.classList.contains('open')), 10);
-    }
+      loader.style.display = 'block';
+      result.innerHTML = '';
 
-    // --- NOVA AI SOHBET MANTIĞI ---
-    const chatBox = document.getElementById('chat-box');
-    const chatInput = document.getElementById('chat-input');
+      setTimeout(() => {
+        loader.style.display = 'none';
+        
+        let type = "Bilinmiyor";
+        let cracked = "Kırılamadı";
+        
+        // Uzunluğa göre hash tipini tahmin et
+        if (input.length === 32) {
+          type = "MD5";
+          if (input === "5d41402abc4b2a76b9719d911017c592") cracked = "hello";
+        } else if (input.length === 40) {
+          type = "SHA-1";
+        } else if (input.length === 64) {
+          type = "SHA-256";
+        } else if (input.length === 128) {
+          type = "SHA-512";
+        } else {
+          type = "Geçersiz Uzunluk";
+        }
 
-    function addMessage(text, sender) {
-      const div = document.createElement('div');
-      div.className = `chat-line ${sender}`;
-      div.textContent = text;
-      chatBox.appendChild(div);
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
+        const isCracked = cracked !== "Kırılamadı";
 
-    function getAIResponse(message) {
-      message = message.toLowerCase();
-      if (message.includes('merhaba') || message.includes('selam')) return "Selam Nono! Ağ dinleyiciyi denedin mi? Çok havalı görünüyor.";
-      if (message.includes('siber') || message.includes('güvenlik')) return "Siber güvenlik olmak için önce ağları ve Linux'u öğrenmelisin. Yukarıdaki 'Siber Güvenlik Rehberi' kısmına göz at!";
-      if (message.includes('python')) return "Python için: pkg install python -y";
-      return "Bunu anlayamadım. Bana siber güvenlik veya komutlar hakkında soru sorabilirsin!";
+        result.innerHTML = `
+          <div class="result-item"><span class="result-label">Girilen Hash:</span> <span class="result-value" style="word-break:break-all;">${input}</span></div>
+          <div class="result-item"><span class="result-label">Algoritma:</span> <span class="result-value">${type}</span></div>
+          <div class="result-item"><span class="result-label">Durum:</span> ${isCracked ? '<span class="danger-badge">Kırıldı (Zafiyet)</span>' : '<span class="success-badge">Güvenli (Kırılamadı)</span>'}</div>
+          ${isCracked ? `<div class="result-item"><span class="result-label">Çözülen Metin:</span> <span class="success-badge">${cracked}</span></div>` : ''}
+          <div style="margin-top:10px; font-size:0.75rem; color:#555;">* Bu bir Hash analiz simülasyonudur.</div>
+        `;
+      }, 1200);
     }
-
-    function sendMessage() {
-      const text = chatInput.value.trim();
-      if (text === '') return;
-      addMessage(text, 'user');
-      chatInput.value = '';
-      setTimeout(() => addMessage(getAIResponse(text), 'ai'), 600);
-    }
-    chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
   </script>
 </body>
 </html>
