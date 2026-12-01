@@ -1,35 +1,153 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080b18">
-<meta name="description" content="CyberAcademy — etik siber güvenlik, Linux, Termux, Python ve ağ güvenliği eğitimleri.">
-<title>CyberAcademy | Siber Güvenlik Akademisi</title>
-<style>
-:root{--bg:#080b18;--panel:#121c33;--line:#2b3c5b;--text:#edf4ff;--muted:#a5b3cb;--cyan:#42e8ff;--purple:#a56bff;--green:#49e0ae}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#1b2c52 0,transparent 38%),radial-gradient(ellipse at 90% 10%,#2a1745 0,transparent 30%),var(--bg);color:var(--text);font-family:system-ui,Arial,sans-serif}
-.wrap{width:min(1100px,92%);margin:auto}header{position:sticky;top:0;background:#080b18eF;border-bottom:1px solid var(--line);backdrop-filter:blur(12px);z-index:5}.nav{height:68px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;letter-spacing:1px}.brand b{color:var(--cyan)}nav{display:flex;gap:22px}nav a{color:var(--muted);text-decoration:none;font-size:14px}.hero{padding:70px 0 50px;display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}.tag{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:2px}h1{font-size:clamp(38px,6vw,64px);line-height:1.05;margin:16px 0}.gradient{background:linear-gradient(90deg,var(--cyan),#9a9cff,var(--purple));color:transparent;background-clip:text}.lead,.muted{color:var(--muted);line-height:1.7}.btn{display:inline-block;padding:13px 18px;border-radius:12px;background:linear-gradient(100deg,var(--cyan),#9a9cff);color:#07101e;text-decoration:none;font-weight:800;margin:12px 8px 0 0}.outline{background:#17233d;color:var(--text);border:1px solid var(--line)}.clock,.panel,.tile{background:linear-gradient(145deg,#172541,#10172a);border:1px solid var(--line);border-radius:20px;padding:24px}.clock small{color:var(--muted);letter-spacing:1.5px}.time{font-size:clamp(42px,7vw,62px);font-weight:900;margin:10px 0;font-variant-numeric:tabular-nums}.section{padding:38px 0}.section h2{font-size:30px;margin:8px 0 20px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.tile{padding:20px;transition:.2s}.tile:hover{transform:translateY(-4px);border-color:var(--cyan)}.emoji{font-size:28px}.tile h3{margin:12px 0 7px}.tile p{font-size:13px;color:var(--muted);line-height:1.6;margin:0}.ai{display:grid;grid-template-columns:.8fr 1.2fr;gap:18px}.orb{font-size:35px;color:var(--cyan)}.safe{border-left:3px solid var(--green);padding:10px;background:#49e0ae12;color:#c9f8e8;font-size:12px;line-height:1.6}.chat{min-height:420px;display:flex;flex-direction:column}.messages{height:290px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:12px 0}.msg{padding:11px 13px;border-radius:13px;max-width:90%;white-space:pre-wrap;line-height:1.5;font-size:13px}.bot{background:#202f4c;align-self:flex-start}.user{background:#51439a;align-self:flex-end}.chatform{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:13px}.chatform input{flex:1;min-width:0;background:#080f20;color:white;border:1px solid var(--line);border-radius:10px;padding:12px}.chatform button{border:0;border-radius:10px;padding:0 15px;font-weight:800;background:var(--cyan);color:#06101b}footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:12px}
-@media(max-width:800px){.hero,.ai{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}nav{gap:10px}nav a{font-size:12px}}@media(max-width:420px){nav{display:none}.grid{grid-template-columns:1fr 1fr}.tile{padding:14px}}
-</style></head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CyberAcademy | Etik Siber Güvenlik</title>
+  <style>
+    :root {
+      --bg-color: #0a0a0f;
+      --surface: #12121a;
+      --primary: #00ffcc;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', Courier, monospace; }
+    body { background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; }
+    
+    /* Üst Menü */
+    nav { display: flex; justify-content: space-between; padding: 20px; background: var(--surface); border-bottom: 1px solid #1e293b; position: sticky; top: 0; z-index: 10; }
+    nav .logo { font-size: 1.2rem; font-weight: bold; color: var(--primary); }
+    
+    /* Kahraman Bölümü */
+    .hero { text-align: center; padding: 60px 20px; }
+    .hero h1 { font-size: 2.5rem; margin-bottom: 15px; }
+    .hero h1 span { color: var(--primary); }
+    .hero p { color: var(--text-muted); max-width: 600px; margin: 0 auto 30px auto; }
+    .btn { background: transparent; color: var(--primary); border: 2px solid var(--primary); padding: 10px 25px; text-decoration: none; font-weight: bold; border-radius: 5px; transition: 0.3s; cursor: pointer; }
+    .btn:hover { background: var(--primary); color: var(--bg-color); }
+    
+    /* Eğitim Kartları */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; padding: 20px; max-width: 1000px; margin: 0 auto; }
+    .card { background: var(--surface); padding: 20px; border-radius: 8px; border: 1px solid #1e293b; transition: 0.3s; }
+    .card:hover { border-color: var(--primary); transform: translateY(-5px); }
+    .card h3 { color: var(--primary); margin-bottom: 10px; }
+    .card p { color: var(--text-muted); font-size: 0.9rem; }
+    
+    /* Yapay Zeka Bölümü */
+    .ai-section { max-width: 800px; margin: 40px auto; padding: 20px; background: var(--surface); border-radius: 10px; border: 1px solid #1e293b; }
+    .ai-section h2 { color: var(--primary); margin-bottom: 15px; text-align: center; }
+    #chat-box { height: 300px; overflow-y: auto; background: var(--bg-color); padding: 15px; border-radius: 8px; border: 1px solid #1e293b; display: flex; flex-direction: column; gap: 10px; }
+    .msg { padding: 10px 15px; border-radius: 5px; max-width: 80%; font-size: 0.9rem; }
+    .msg.ai { background: #1e293b; align-self: flex-start; border-left: 3px solid var(--primary); }
+    .msg.user { background: #38bdf8; color: #000; align-self: flex-end; }
+    .input-area { display: flex; margin-top: 15px; gap: 10px; }
+    #chat-input { flex: 1; padding: 12px; background: var(--bg-color); border: 1px solid #1e293b; color: white; border-radius: 5px; outline: none; }
+    #chat-input:focus { border-color: var(--primary); }
+    
+    footer { text-align: center; padding: 30px; color: var(--text-muted); font-size: 0.8rem; border-top: 1px solid #1e293b; margin-top: 40px; }
+  </style>
+</head>
 <body>
-<header><div class="wrap nav"><div class="brand">⌘ CYBER<b>ACADEMY</b></div><nav><a href="#egitim">Eğitimler</a><a href="#ai">CyberAI</a><a href="#hakkinda">Hakkında</a></nav></div></header>
-<main>
-<section class="wrap hero"><div><div class="tag">● ETİK SİBER GÜVENLİK AKADEMİSİ</div><h1>Bilgini geliştir.<br><span class="gradient">Dijital dünyayı</span> keşfet.</h1><p class="lead">Siber güvenlik, Linux, Termux, Python ve ağ teknolojilerini öğren. Güvenli ve etik bir dijital gelecek için ilk adımını at.</p><a class="btn" href="#egitim">Eğitimleri keşfet ↓</a><a class="btn outline" href="#ai">CyberAI ile konuş ✦</a></div>
-<aside class="clock"><small>ANKARA / TÜRKİYE SAATİ</small><div class="time" id="time">--:--:--</div><div class="muted" id="date">Tarih yükleniyor...</div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div id="welcome">CyberAcademy'ye hoş geldin!</div></aside></section>
-<section class="wrap section" id="egitim"><div class="tag">ÖĞRENME MERKEZİ</div><h2>Keşfet, öğren, uygula.</h2><div class="grid">
-<article class="tile"><div class="emoji">🐧</div><h3>Linux</h3><p>Terminal, dosya sistemi, izinler ve temel komutlar.</p></article>
-<article class="tile"><div class="emoji">📱</div><h3>Termux</h3><p>Android üzerinde komut satırı ve geliştirme ortamı.</p></article>
-<article class="tile"><div class="emoji">🐍</div><h3>Python</h3><p>Programlama ve güvenli otomasyon temelleri.</p></article>
-<article class="tile"><div class="emoji">🌐</div><h3>Ağ Güvenliği</h3><p>IP, DNS, HTTP ve ağların çalışma mantığı.</p></article>
-<article class="tile"><div class="emoji">🛡️</div><h3>Güvenli İnternet</h3><p>Güçlü parolalar ve oltalama farkındalığı.</p></article>
-<article class="tile"><div class="emoji">🔎</div><h3>OSINT</h3><p>Açık kaynak araştırmalarında etik ve mahremiyet.</p></article>
-<article class="tile"><div class="emoji">🧪</div><h3>Güvenli Laboratuvar</h3><p>İzinli ve kontrollü eğitim ortamlarında pratik.</p></article>
-<article class="tile"><div class="emoji">📚</div><h3>Siber Sözlük</h3><p>Teknik terimleri kısa açıklamalarla öğren.</p></article></div></section>
-<section class="wrap section" id="ai"><div class="ai"><div class="panel"><div class="orb">✦</div><div class="tag">YAPAY ZEKÂ ASİSTANI</div><h2>CyberAI</h2><p class="muted">Linux, Termux, Python ve siber güvenlik konularında sorularını sor.</p><div class="safe">Güvenlik: API anahtarını HTML dosyasına koyma. Gerçek AI bağlantısı için güvenli bir backend sunucusu gereklidir.</div></div>
-<div class="panel chat"><b>✦ CyberAI Sohbet <span style="color:var(--green);font-size:11px">● Arayüz hazır</span></b><div class="messages" id="messages"><div class="msg bot">Merhaba! 👋 Ben CyberAI. Siber güvenlik ve yazılım öğrenirken sana yardımcı olabilirim.\n\nGerçek AI sunucusu henüz bağlanmadı. Backend kurulumunu tamamlayınca burada canlı yanıt vereceğim.</div></div><form class="chatform" id="form"><input id="question" maxlength="1500" placeholder="Örn. DNS nedir?" autocomplete="off"><button>Gönder</button></form></div></div></section>
-<section class="wrap section" id="hakkinda"><div class="tag">HAKKINDA</div><h2>Öğrenmenin güvenli yolu.</h2><p class="muted">CyberAcademy, siber güvenlik farkındalığını ve teknik becerileri etik ilkelerle geliştirmek için hazırlanmıştır.</p></section></main>
-<footer><div class="wrap">© <span id="year"></span> CyberAcademy · Merak et. Öğren. Güvenli kal. ✦</div></footer>
-<script>
-function tick(){const d=new Date();document.getElementById('time').textContent=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(d);document.getElementById('date').textContent=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);let h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',hourCycle:'h23'}).format(d);document.getElementById('welcome').textContent=(h<6?'İyi geceler':h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar')+'! CyberAcademy’ye hoş geldin. Bugün yeni bir şey öğrenmeye ne dersin?';document.getElementById('year').textContent=d.getFullYear()}tick();setInterval(tick,1000);
-document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();let i=document.getElementById('question'),v=i.value.trim();if(!v)return;let m=document.getElementById('messages');for(const [t,c] of [[v,'user'],['CyberAI henüz gerçek AI sunucusuna bağlanmadı. Güvenli backend kurulumunu tamamlayınca sorularını gerçek yapay zekâ yanıtlayacak.','bot']]){let d=document.createElement('div');d.className='msg '+c;d.textContent=t;m.appendChild(d)}i.value='';m.scrollTop=m.scrollHeight});
-</script></body></html>
+
+  <nav>
+    <div class="logo">⌘ CYBERACADEMY</div>
+  </nav>
+
+  <header class="hero">
+    <h1>Bilgini geliştir.<br><span>Dijital dünyayı keşfet.</span></h1>
+    <p>Siber güvenlik, Linux, Termux ve Python öğren. Güvenli bir dijital gelecek için ilk adımını at.</p>
+    <a href="#egitimler" class="btn">Eğitimleri Keşfet ↓</a>
+  </header>
+
+  <section id="egitimler" class="grid">
+    <div class="card">
+      <h3>🐧 Linux</h3>
+      <p>Terminal, dosya sistemi, izinler ve temel komutlar.</p>
+    </div>
+    <div class="card">
+      <h3>📱 Termux</h3>
+      <p>Android üzerinde komut satırı ve geliştirme ortamı.</p>
+    </div>
+    <div class="card">
+      <h3>🐍 Python</h3>
+      <p>Programlama ve güvenli otomasyon temelleri.</p>
+    </div>
+    <div class="card">
+      <h3>🌐 Ağ Güvenliği</h3>
+      <p>IP, DNS, HTTP ve ağların çalışma mantığı.</p>
+    </div>
+  </section>
+
+  <section class="ai-section">
+    <h2>✦ CyberAI Asistanı</h2>
+    <div id="chat-box">
+      <div class="msg ai">Merhaba! Ben CyberAI. Siber güvenlik, Linux veya Python hakkında bana soru sorabilirsin.</div>
+    </div>
+    <div class="input-area">
+      <input type="text" id="chat-input" placeholder="Bir soru yaz...">
+      <button class="btn" onclick="sendMessage()">Gönder</button>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2024 CyberAcademy. Tüm hakları saklıdır.</p>
+  </footer>
+
+  <script>
+    const chatBox = document.getElementById('chat-box');
+    const chatInput = document.getElementById('chat-input');
+
+    function addMessage(text, sender) {
+      const div = document.createElement('div');
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function getAIResponse(message) {
+      message = message.toLowerCase();
+      
+      if (message.includes('merhaba') || message.includes('selam')) {
+        return "Merhaba Nono! 👋 Sana Linux, Python veya siber güvenlik hakkında nasıl yardımcı olabilirim?";
+      }
+      if (message.includes('linux') || message.includes('terminal')) {
+        return "Linux, siber güvenliğin temelidir. Dosya sistemini keşfetmek için 'ls', 'cd' ve 'pwd' komutlarını öğrenerek başlayabilirsin.";
+      }
+      if (message.includes('python') || message.includes('yazılım')) {
+        return "Python harika bir seçim! Ağ programlama için 'import socket' kütüphanesini araştırarak başlayabilirsin.";
+      }
+      if (message.includes('termux')) {
+        return "Termux, telefonunda bir Linux terminali çalıştırmana olanak tanır. 'pkg install python' ile Python'u kurabilirsin.";
+      }
+      if (message.includes('güvenlik') || message.includes('siber')) {
+        return "Siber güvenlik sadece hacklemek değildir. Sistemleri korumak ve etik kalmaktır. İzinli sistemlerde çalışmayı unutma!";
+      }
+      if (message.includes('kimsin') || message.includes('adın ne')) {
+        return "Ben CyberAcademy için özel olarak kodlanmış bir yapay zeka asistanıyım. Amacım siber güvenlik öğrenmene yardımcı olmak!";
+      }
+      
+      return "Bunu tam anlayamadım ama öğrenmeye devam! Bana Linux, Termux, Python veya Ağ Güvenliği hakkında sorular sorabilirsin.";
+    }
+
+    function sendMessage() {
+      const text = chatInput.value.trim();
+      if (text === '') return;
+
+      addMessage(text, 'user');
+      chatInput.value = '';
+
+      // Yapay zeka düşünüyormuş gibi 800ms bekle
+      setTimeout(() => {
+        const response = getAIResponse(text);
+        addMessage(response, 'ai');
+      }, 800);
+    }
+
+    chatInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') sendMessage();
+    });
+  </script>
+</body>
+</html>
