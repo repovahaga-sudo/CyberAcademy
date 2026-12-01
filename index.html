@@ -6,14 +6,14 @@
   <title>Nono'nun Terminal Kütüphanesi</title>
   <style>
     :root {
-      --bg-color: #12141c; /* Yumuşak koyu lacivert/gri */
-      --surface: #1b1e2b; /* Kartların arka planı */
-      --terminal-bg: #0d1117; /* Kod blokları için hafif koyu */
-      --primary: #00e5ff; /* Daha yumuşak neon mavi/turkuaz */
-      --secondary: #ff007f; /* Vurgular için canlı pembe */
-      --text-main: #e6edf3; /* Göz yormayan beyaz */
+      --bg-color: #0a0f12;
+      --surface: rgba(18, 24, 31, 0.85); /* Yarı saydam arka plan */
+      --terminal-bg: #05080a;
+      --primary: #00ffcc;
+      --secondary: #bd00ff;
+      --text-main: #c9d1d9;
       --text-muted: #8b949e;
-      --border: #2d333b;
+      --border: #1e293b;
     }
     
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Consolas', 'Courier New', monospace; }
@@ -25,11 +25,22 @@
       padding-bottom: 50px;
       overflow-x: hidden;
     }
+
+    /* MATRIX ARKA PLAN */
+    #matrix-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      opacity: 0.15; /* Çok göz yormasın diye hafiflettik */
+    }
     
     /* Üst Bar */
     .header-bar {
-      background: rgba(27, 30, 43, 0.95);
-      backdrop-filter: blur(5px);
+      background: var(--surface);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 15px 20px;
       display: flex;
@@ -38,254 +49,135 @@
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
     }
-    
-    .header-left {
-      display: flex;
-      flex-direction: column;
-    }
-    .header-title { 
-      color: var(--primary); 
-      font-weight: bold; 
-      font-size: 1.1rem; 
-    }
+    .header-left { display: flex; flex-direction: column; }
+    .header-title { color: var(--primary); font-weight: bold; font-size: 1.1rem; text-shadow: 0 0 10px var(--primary); }
     .header-date { color: var(--text-muted); font-size: 0.75rem; }
 
-    /* Üst Köşedeki Menü Butonu */
     .top-menu-btn {
-      background: var(--terminal-bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      width: 40px;
-      height: 40px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      transition: 0.3s;
+      background: var(--terminal-bg); border: 1px solid var(--border); border-radius: 6px;
+      width: 40px; height: 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; cursor: pointer;
     }
-    .top-menu-btn:hover { border-color: var(--primary); }
-    .top-menu-btn div {
-      width: 20px;
-      height: 2px;
-      background: var(--primary);
-      border-radius: 2px;
-    }
+    .top-menu-btn div { width: 20px; height: 2px; background: var(--primary); }
 
     /* İçerik Konteyneri */
-    .container { max-width: 850px; margin: 0 auto; padding: 20px; }
+    .container { max-width: 850px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+
+    /* SİSTEM İSTİHBARAT PANELİ */
+    .sys-info {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 15px; margin-bottom: 30px; font-size: 0.85rem; backdrop-filter: blur(5px);
+      border-left: 3px solid var(--secondary);
+    }
+    .sys-info span { color: var(--primary); }
 
     /* Nova AI Asistanı */
     .ai-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 20px;
-      margin-bottom: 30px;
-      border-left: 4px solid var(--primary);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 20px; margin-bottom: 30px; border-left: 4px solid var(--primary); backdrop-filter: blur(5px);
     }
     .ai-box h3 { color: var(--primary); margin-bottom: 5px; font-size: 1.2rem; }
-    .ai-box p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px; }
     .terminal-chat {
-      background: var(--terminal-bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 15px;
-      height: 150px;
-      overflow-y: auto;
-      font-size: 0.9rem;
-      margin-bottom: 10px;
+      background: var(--terminal-bg); border: 1px solid var(--border); border-radius: 6px;
+      padding: 15px; height: 150px; overflow-y: auto; font-size: 0.9rem; margin-bottom: 10px;
     }
     .chat-line { margin-bottom: 8px; }
-    .chat-line.ai { color: var(--text-main); }
-    .chat-line.user { color: var(--primary); }
     .chat-line.user::before { content: "nono@termux:~$ "; color: var(--secondary); }
-    
     .input-row { display: flex; gap: 10px; }
-    .input-row input {
-      flex: 1;
-      background: var(--terminal-bg);
-      border: 1px solid var(--border);
-      color: var(--primary);
-      padding: 12px;
-      border-radius: 6px;
-      outline: none;
-      font-family: inherit;
+    .input-row input, .search-input {
+      flex: 1; background: var(--terminal-bg); border: 1px solid var(--border);
+      color: var(--primary); padding: 12px; border-radius: 6px; outline: none; font-family: inherit;
     }
-    .input-row input:focus { border-color: var(--primary); }
-    .input-row button {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 0 20px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: 0.3s;
+    .input-row button, .search-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text-main);
+      padding: 0 20px; border-radius: 6px; cursor: pointer; transition: 0.3s;
     }
-    .input-row button:hover { background: var(--primary); color: #000; border-color: var(--primary); }
+    .input-row button:hover, .search-btn:hover { background: var(--primary); color: #000; }
+
+    /* Siber Sözlük */
+    .dictionary-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 20px; margin-bottom: 30px; backdrop-filter: blur(5px);
+    }
+    .dictionary-box h3 { color: var(--primary); margin-bottom: 15px; }
+    .search-row { display: flex; gap: 10px; margin-bottom: 15px; }
+    .dict-result { background: var(--terminal-bg); padding: 15px; border-radius: 6px; border-left: 2px solid var(--primary); display: none; }
+    .dict-result strong { color: var(--secondary); }
 
     /* Kategori Başlıkları */
-    .category-title {
-      color: #fff;
-      font-size: 1.3rem;
-      margin: 35px 0 15px 0;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    /* Kod Blokları */
-    .code-block {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 20px;
-      overflow: hidden;
-    }
-    .code-header {
-      padding: 12px 15px;
-      border-bottom: 1px solid var(--border);
-      color: #fff;
-      font-weight: bold;
-      font-size: 0.95rem;
-      background: rgba(255,255,255,0.02);
-    }
-    .code-content {
-      background: var(--terminal-bg);
-      padding: 15px;
-      overflow-x: auto;
-      color: var(--text-main);
-      font-size: 0.9rem;
-    }
+    .category-title { color: #fff; font-size: 1.3rem; margin: 35px 0 15px 0; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     
-    .code-content pre { margin: 0; white-space: pre-wrap; }
+    /* Kod Blokları */
+    .code-block { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 20px; overflow: hidden; backdrop-filter: blur(5px); }
+    .code-header { padding: 12px 15px; border-bottom: 1px solid var(--border); color: #fff; font-weight: bold; background: rgba(255,255,255,0.02); }
+    .code-content { background: var(--terminal-bg); padding: 15px; color: var(--text-main); }
     .comment { color: var(--text-muted); font-style: italic; }
     .command { color: var(--primary); font-weight: bold; }
 
-    /* Hakkımda */
-    .about-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 25px;
-      margin-top: 40px;
-      text-align: center;
-      border-bottom: 3px solid var(--secondary);
+    /* Görevler (Challenge) */
+    .challenge-box {
+      background: var(--surface); border: 1px solid var(--secondary); border-radius: 8px;
+      padding: 20px; margin-top: 30px; text-align: center; backdrop-filter: blur(5px);
     }
-    .about-box h3 { color: #fff; margin-bottom: 10px; }
-    .about-box p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px; }
-    .about-box a { color: var(--primary); text-decoration: none; }
-    
-    footer { text-align: center; margin-top: 30px; color: var(--text-muted); font-size: 0.8rem; }
+    .challenge-box h3 { color: var(--secondary); margin-bottom: 10px; }
+    .challenge-text { background: var(--terminal-bg); padding: 15px; margin: 15px 0; font-size: 1.2rem; letter-spacing: 2px; border: 1px dashed var(--border); }
+    .challenge-input { width: 100%; padding: 10px; background: var(--terminal-bg); border: 1px solid var(--border); color: #fff; margin-bottom: 10px; text-align: center; }
+    .btn-primary { background: var(--secondary); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
 
-    /* Yan Menü (Sidebar) */
-    .sidebar {
-      position: fixed;
-      top: 0;
-      right: -300px;
-      width: 280px;
-      height: 100vh;
-      background: var(--surface);
-      border-left: 1px solid var(--border);
-      z-index: 1001;
-      transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-      padding: 30px 20px;
-      box-shadow: -5px 0 25px rgba(0,0,0,0.5);
-    }
+    /* Sidebar ve Overlay */
+    .sidebar { position: fixed; top: 0; right: -300px; width: 280px; height: 100vh; background: var(--surface); border-left: 1px solid var(--border); z-index: 1001; transition: 0.4s; padding: 30px 20px; backdrop-filter: blur(10px); }
     .sidebar.open { right: 0; }
+    .sidebar-close { position: absolute; top: 20px; right: 20px; color: var(--primary); cursor: pointer; font-size: 1.5rem; }
+    .sidebar ul { list-style: none; margin-top: 20px; }
+    .sidebar ul li a { color: var(--text-main); text-decoration: none; display: block; padding: 10px; border-radius: 6px; transition: 0.2s; }
+    .sidebar ul li a:hover { background: var(--terminal-bg); color: var(--primary); padding-left: 15px; border-left: 3px solid var(--primary); }
     
-    .sidebar-close {
-      position: absolute;
-      top: 20px;
-      right: 20px;
-      color: var(--primary);
-      font-size: 1.5rem;
-      cursor: pointer;
-      font-weight: bold;
-    }
-    
-    .sidebar h3 { color: var(--primary); margin-bottom: 20px; font-size: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-    .sidebar ul { list-style: none; }
-    .sidebar ul li { margin-bottom: 12px; }
-    .sidebar ul li a {
-      color: var(--text-main);
-      text-decoration: none;
-      font-size: 0.95rem;
-      display: block;
-      padding: 10px;
-      border-radius: 6px;
-      transition: 0.2s;
-      border: 1px solid transparent;
-    }
-    .sidebar ul li a:hover {
-      background: var(--terminal-bg);
-      color: var(--primary);
-      border-color: var(--border);
-      transform: translateX(-5px);
-    }
-
-    /* Sidebar Karartma (Overlay) */
-    .overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: rgba(0,0,0,0.6);
-      backdrop-filter: blur(2px);
-      z-index: 1000;
-      display: none;
-      opacity: 0;
-      transition: opacity 0.3s;
-    }
+    .overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.6); z-index: 1000; display: none; opacity: 0; transition: 0.3s; }
     .overlay.active { display: block; opacity: 1; }
+    
+    footer { text-align: center; margin-top: 40px; color: var(--text-muted); font-size: 0.8rem; padding-top: 20px; border-top: 1px solid var(--border); }
   </style>
 </head>
 <body>
+
+  <!-- Matrix Arka Planı -->
+  <canvas id="matrix-canvas"></canvas>
 
   <div class="header-bar">
     <div class="header-left">
       <div class="header-title">💻 Termux Kütüphanesi</div>
       <div class="header-date" id="tarih-saat">Yükleniyor...</div>
     </div>
-    
-    <!-- Sağ Üst Köşedeki Menü Butonu -->
     <div class="top-menu-btn" onclick="toggleMenu()">
-      <div></div>
-      <div></div>
-      <div></div>
+      <div></div><div></div><div></div>
     </div>
   </div>
 
-  <!-- Karartma Efekti -->
   <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
-
-  <!-- Yan Menü (Sidebar) -->
   <div class="sidebar" id="sidebar">
     <span class="sidebar-close" onclick="toggleMenu()">✖</span>
     <h3>// Hızlı Erişim</h3>
     <ul>
-      <li><a href="#nova-ai" onclick="toggleMenu()">🤖 Nova AI Asistanı</a></li>
+      <li><a href="#sistem" onclick="toggleMenu()">🖥️ Sistem Bilgisi</a></li>
+      <li><a href="#sozluk" onclick="toggleMenu()">📖 Siber Sözlük</a></li>
+      <li><a href="#gorevler" onclick="toggleMenu()">🎯 Görevler</a></li>
       <li><a href="#kurulum" onclick="toggleMenu()">📥 Termux Kurulumu</a></li>
-      <li><a href="#linux" onclick="toggleMenu()">🐧 Temel Linux</a></li>
-      <li><a href="#python" onclick="toggleMenu()">🐍 Python Rehberi</a></li>
-      <li><a href="#diller" onclick="toggleMenu()">💻 Programlama Dilleri</a></li>
-      <li><a href="#tuneller" onclick="toggleMenu()">☁️ Tüneller ve Yayınlama</a></li>
-      <li><a href="#hakkinda" onclick="toggleMenu()">👤 Hakkımda</a></li>
     </ul>
   </div>
 
   <div class="container">
     
+    <!-- SİSTEM İSTİHBARATI -->
+    <div class="sys-info" id="sistem">
+      <strong>[SİSTEM TARAMASI]</strong><br>
+      Tarayıcı: <span id="sys-browser">Tespit ediliyor...</span><br>
+      Platform: <span id="sys-platform">Tespit ediliyor...</span><br>
+      Dil: <span id="sys-lang">Tespit ediliyor...</span>
+    </div>
+
     <!-- AI Asistanı -->
-    <div class="ai-box" id="nova-ai">
+    <div class="ai-box">
       <h3>🤖 Nova AI Asistanı</h3>
-      <p>Termux, kodlama veya siber güvenlik hakkında merak ettiklerini sor!</p>
       <div class="terminal-chat" id="chat-box">
         <div class="chat-line ai">Merhaba! Ben Nova. Sana nasıl yardımcı olabilirim?</div>
       </div>
@@ -295,9 +187,31 @@
       </div>
     </div>
 
+    <!-- SİBER SÖZLÜK -->
+    <div class="dictionary-box" id="sozluk">
+      <h3>📖 Siber Sözlük</h3>
+      <div class="search-row">
+        <input type="text" class="search-input" id="dict-search" placeholder="Terim ara (örn: phishing, ddos)...">
+        <button class="search-btn" onclick="searchTerm()">Ara</button>
+      </div>
+      <div class="dict-result" id="dict-result">
+        <strong id="dict-word">Terim</strong><br><br>
+        <span id="dict-def">Açıklama</span>
+      </div>
+    </div>
+
+    <!-- GÖREVLER (CHALLENGE) -->
+    <div class="challenge-box" id="gorevler">
+      <h3>🎯 Tersine Mühendislik Görevi</h3>
+      <p style="color:var(--text-muted); font-size:0.9rem;">Aşağıdaki Base64 şifreli metni çöz ve kutucuğa yaz.</p>
+      <div class="challenge-text" id="encoded-text">bWF0cml4</div>
+      <input type="text" class="challenge-input" id="challenge-answer" placeholder="Cevabı buraya yaz...">
+      <button class="btn-primary" onclick="checkChallenge()">Şifreyi Çöz</button>
+      <p id="challenge-status" style="margin-top:10px; font-weight:bold; font-size:0.9rem;"></p>
+    </div>
+
     <!-- Kategori: Kurulum -->
     <h2 class="category-title" id="kurulum">📥 Termux Kurulumu</h2>
-    
     <div class="code-block">
       <div class="code-header">⚙️ İlk Kurulum</div>
       <div class="code-content">
@@ -307,100 +221,113 @@
       </div>
     </div>
 
-    <!-- Kategori: Linux -->
-    <h2 class="category-title" id="linux">🐧 Temel Linux Komutları</h2>
-    
-    <div class="code-block">
-      <div class="code-header">📂 Dosya İşlemleri</div>
-      <div class="code-content">
-<pre><span class="command">ls -la</span>        <span class="comment"># Listele</span>
-<span class="command">cd /klasor</span>    <span class="comment"># Dizine gir</span>
-<span class="command">mkdir yeni</span>    <span class="comment"># Klasör oluştur</span>
-<span class="command">rm -rf klasor</span> <span class="comment"># Sil</span></pre>
-      </div>
-    </div>
-
-    <!-- Kategori: Python -->
-    <h2 class="category-title" id="python">🐍 Python Rehberi</h2>
-    
-    <div class="code-block">
-      <div class="code-header">🐍 Kurulum ve Çalıştırma</div>
-      <div class="code-content">
-<pre><span class="command">pkg install python -y</span>
-<span class="command">nano test.py</span>   <span class="comment"># Kod yaz</span>
-<span class="command">python test.py</span> <span class="comment"># Çalıştır</span></pre>
-      </div>
-    </div>
-
-    <!-- Kategori: Programlama Dilleri -->
-    <h2 class="category-title" id="diller">💻 Programlama Dilleri</h2>
-    
-    <div class="code-block">
-      <div class="code-header">🟢 Node.js (LTS)</div>
-      <div class="code-content">
-<pre><span class="comment"># JavaScript çalışma ortamı</span>
-<span class="command">pkg install nodejs-lts -y</span></pre>
-      </div>
-    </div>
-
-    <div class="code-block">
-      <div class="code-header">⚙️ C & C++</div>
-      <div class="code-content">
-<pre><span class="comment"># Clang derleyicisi ve kütüphaneleri</span>
-<span class="command">pkg install clang -y</span>
-<span class="command">clang kod.c -o program</span></pre>
-      </div>
-    </div>
-
-    <!-- Kategori: Tüneller -->
-    <h2 class="category-title" id="tuneller">☁️ Tüneller ve Yayınlama</h2>
-    
-    <div class="code-block">
-      <div class="code-header">☁️ Cloudflared</div>
-      <div class="code-content">
-<pre><span class="comment"># Localhost'u internete aç</span>
-<span class="command">pkg install cloudflared -y</span>
-<span class="command">cloudflared tunnel --url http://localhost:8080</span></pre>
-      </div>
-    </div>
-
-    <!-- Hakkımda -->
-    <div class="about-box" id="hakkinda">
-      <h3>👤 Hakkımda</h3>
-      <p><strong>Nono</strong><br>Mobil cihazlar üzerinden yazılım geliştirmeyi, siber güvenlik araçlarını ve Termux'u keşfetmeyi seviyorum.</p>
-      <p>Bana ulaşmak için: repovahaga@gmail.com</p>
-    </div>
-    
     <footer>
       <p>&copy; 2026 CyberAcademy. Tüm hakları saklıdır.</p>
     </footer>
-
   </div>
 
   <script>
+    // --- MATRIX YAĞMURU ---
+    const canvas = document.getElementById('matrix-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%\"'#&_(),.;:?!\\|{}<>[]^~";
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+    const drops = [];
+    for (let x = 0; x < columns; x++) drops[x] = 1;
+
+    function drawMatrix() {
+      ctx.fillStyle = "rgba(10, 15, 18, 0.05)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#00ffcc"; // Neon yeşil
+      ctx.font = fontSize + "px monospace";
+      
+      for (let i = 0; i < drops.length; i++) {
+        const text = letters.charAt(Math.floor(Math.random() * letters.length));
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+    setInterval(drawMatrix, 33);
+
     // --- CANLI TARİH VE SAAT ---
     function zamanGuncelle() {
       const simdi = new Date();
       const secenekler = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
-      const zamanStr = simdi.toLocaleDateString('tr-TR', secenekler);
-      document.getElementById('tarih-saat').innerText = zamanStr;
+      document.getElementById('tarih-saat').innerText = simdi.toLocaleDateString('tr-TR', secenekler);
     }
     setInterval(zamanGuncelle, 1000);
     zamanGuncelle();
 
-    // --- YAN MENÜ (SIDEBAR) MANTIĞI ---
+    // --- SİSTEM BİLGİLERİ (İSTİHBARAT) ---
+    const userAgent = navigator.userAgent;
+    let browser = "Bilinmiyor";
+    if (userAgent.indexOf("Firefox") > -1) browser = "Firefox";
+    else if (userAgent.indexOf("Opera") > -1 || userAgent.indexOf("OPR") > -1) browser = "Opera";
+    else if (userAgent.indexOf("Trident") > -1) browser = "Internet Explorer";
+    else if (userAgent.indexOf("Edge") > -1) browser = "Edge";
+    else if (userAgent.indexOf("Chrome") > -1) browser = "Chrome";
+    else if (userAgent.indexOf("Safari") > -1) browser = "Safari";
+
+    document.getElementById('sys-browser').innerText = browser;
+    document.getElementById('sys-platform').innerText = navigator.platform;
+    document.getElementById('sys-lang').innerText = navigator.language;
+
+    // --- SİBER SÖZLÜK MANTIĞI ---
+    const dictionary = {
+      "phishing": "Oltalama. Kullanıcıları kandırarak sahte sitelere yönlendirip bilgilerini çalma yöntemi.",
+      "malware": "Kötü amaçlı yazılım. Bilgisayara veya telefona zarar vermek için tasarlanmış yazılımlar (virüs, truva atı vb).",
+      "ddos": "Distributed Denial of Service. Bir sunucuyu veya siteyi binlerce istek atarak çökertme saldırısı.",
+      "ransomware": "Fidye yazılımı. Dosyaları şifreleyip, açmak için para isteyen zararlı yazılım.",
+      "keylogger": "Tuş kaydedici. Klavyeden veya ekrandan yazılanları gizlice kaydeden yazılım.",
+      "exploit": "Bir sistemdeki güvenlik açığını kullanarak yetkisiz erişim sağlayan kod.",
+      "firewall": "Güvenlik duvarı. Ağa giren ve çıkan zararlı trafiği engelleyen sistem."
+    };
+
+    function searchTerm() {
+      const query = document.getElementById('dict-search').value.toLowerCase().trim();
+      const resultBox = document.getElementById('dict-result');
+      
+      if (dictionary[query]) {
+        document.getElementById('dict-word').innerText = query.toUpperCase();
+        document.getElementById('dict-def').innerText = dictionary[query];
+        resultBox.style.display = "block";
+      } else {
+        document.getElementById('dict-word').innerText = "Bulunamadı";
+        document.getElementById('dict-def').innerText = "Lütfen farklı bir terim arayın. (Örn: phishing, malware)";
+        resultBox.style.display = "block";
+      }
+    }
+
+    // --- GÖREV (CHALLENGE) MANTIĞI ---
+    function checkChallenge() {
+      const answer = document.getElementById('challenge-answer').value.toLowerCase().trim();
+      const status = document.getElementById('challenge-status');
+      
+      // Base64 "matrix" kelimesinin kodudur. Cevap: matrix
+      if (answer === "matrix") {
+        status.innerText = "✅ TEBRİKLER! Görevi başarıyla çözdün.";
+        status.style.color = "#00ffcc";
+      } else {
+        status.innerText = "❌ HATALI! Tekrar dene.";
+        status.style.color = "#ff3366";
+      }
+    }
+
+    // --- MENÜ MANTIĞI ---
     function toggleMenu() {
       const sidebar = document.getElementById('sidebar');
       const overlay = document.getElementById('overlay');
       sidebar.classList.toggle('open');
-      
-      if (overlay.style.display === 'block') {
-        overlay.style.display = 'none';
-        overlay.classList.remove('active');
-      } else {
-        overlay.style.display = 'block';
-        setTimeout(() => overlay.classList.add('active'), 10);
-      }
+      overlay.style.display = sidebar.classList.contains('open') ? 'block' : 'none';
+      setTimeout(() => overlay.classList.toggle('active', sidebar.classList.contains('open')), 10);
     }
 
     // --- NOVA AI SOHBET MANTIĞI ---
@@ -417,42 +344,20 @@
 
     function getAIResponse(message) {
       message = message.toLowerCase();
-      
-      if (message.includes('merhaba') || message.includes('selam')) {
-        return "Selam Nono! Termux kütüphanesine hoş geldin. Hangi komutu veya aracı merak ediyorsun?";
-      }
-      if (message.includes('python')) {
-        return "Python kurmak için 'pkg install python -y' komutunu kullanabilirsin. Dosya çalıştırmak için 'python dosya.py' yazmalısın.";
-      }
-      if (message.includes('termux') || message.includes('kurulum')) {
-        return "Termux'u F-Droid üzerinden indirmelisin. İlk kurulum için 'termux-setup-storage' ve 'pkg update && pkg upgrade' komutlarını çalıştır.";
-      }
-      if (message.includes('linux') || message.includes('komut')) {
-        return "Dosya işlemleri için 'ls', 'cd', 'mkdir', 'rm -rf' komutlarını kullanabilirsin. Yukarıdaki arşivden detaylara bakabilirsin.";
-      }
-      if (message.includes('hack') || message.includes('güvenlik')) {
-        return "Siber güvenlik için ağ temellerini ve Linux komutlarını çok iyi bilmelisin. Etik kuralları asla unutma!";
-      }
-      
-      return "Bunu tam anlayamadım. Termux, Python, Linux komutları veya kurulum hakkında soru sorabilirsin.";
+      if (message.includes('merhaba')) return "Selam Nono! Termux kütüphanesine hoş geldin.";
+      if (message.includes('python')) return "Python için: pkg install python -y";
+      if (message.includes('matrix')) return "Matrix yağmurunu beğendin mi?";
+      return "Bunu anlayamadım. Termux veya siber güvenlik hakkında soru sorabilirsin.";
     }
 
     function sendMessage() {
       const text = chatInput.value.trim();
       if (text === '') return;
-
       addMessage(text, 'user');
       chatInput.value = '';
-
-      setTimeout(() => {
-        const response = getAIResponse(text);
-        addMessage(response, 'ai');
-      }, 600);
+      setTimeout(() => addMessage(getAIResponse(text), 'ai'), 600);
     }
-
-    chatInput.addEventListener('keypress', function(e) {
-      if (e.key === 'Enter') sendMessage();
-    });
+    chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
   </script>
 </body>
-  </html>
+</html>
